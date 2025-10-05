@@ -1,0 +1,29 @@
+# Core LangGraph and LangChain
+langgraph
+langchain
+langchain-openai
+langchain-community
+langchain-postgres
+
+# Vector storage & embeddings  
+pgvector
+psycopg[binary]
+
+# Text processing
+beautifulsoup4
+html2text
+langchain-text-splitters
+
+# Web search integration
+tavily-python
+
+# Microservice framework
+fastapi
+uvicorn
+pydantic
+
+# Environment and utilities
+python-dotenv
+requests
+typing-extensions
+httpx
