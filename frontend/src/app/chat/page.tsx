@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,13 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia, EmptyContent } from '@/components/ui/empty';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { 
   MessageSquare, 
   Send, 
@@ -274,6 +282,7 @@ export default function ChatPage() {
     setCurrentSession(newSession);
     // Automatically show dataset panel for new chats
     setShowDatasetPanel(true);
+    toast.success('New chat session created');
   };
 
   const handleDeleteSession = (sessionId: string) => {
@@ -282,6 +291,7 @@ export default function ChatPage() {
     if (currentSession?.id === sessionId) {
       setCurrentSession(filteredSessions[0] || null);
     }
+    toast.success('Chat session deleted');
   };
 
   const handleDatasetToggle = (datasetId: string) => {
@@ -342,9 +352,11 @@ export default function ChatPage() {
         setNewWebsiteUrl('');
         setNewWebsiteDepth(1);
         setNewWebsiteUrlError('');
+        toast.success('Website added to dataset');
       } catch (error) {
         console.error('Invalid URL:', error);
         setNewWebsiteUrlError('Failed to add URL. Please check the format.');
+        toast.error('Failed to add website');
       } finally {
         setIsAddingWebsite(false);
       }
@@ -394,9 +406,11 @@ export default function ChatPage() {
         
         setNewIndividualUrl('');
         setNewIndividualUrlError('');
+        toast.success('Individual URL added to dataset');
       } catch (error) {
         console.error('Invalid URL:', error);
         setNewIndividualUrlError('Failed to add URL. Please check the format.');
+        toast.error('Failed to add URL');
       } finally {
         setIsAddingUrl(false);
       }
@@ -434,6 +448,7 @@ export default function ChatPage() {
       if (currentSession?.id === editingSessionId) {
         setCurrentSession(prev => prev ? { ...prev, name: editingSessionName.trim() } : null);
       }
+      toast.success('Session name updated');
     }
     setEditingSessionId(null);
     setEditingSessionName('');
@@ -445,15 +460,18 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="bg-linear-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
+    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
       <div className="max-w-[2400px] mx-auto flex-1 flex flex-col w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
           {/* Left Sidebar: Chat History */}
           <div className="lg:col-span-2">
-            <Card className="h-full flex flex-col">
-              <CardHeader className="shrink-0">
+            <Card className="h-full flex flex-col shadow-sm">
+              <CardHeader className="shrink-0 border-b bg-muted/20">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">Chat History</CardTitle>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <MessageSquare className="h-5 w-5 text-primary" />
+                    Chat History
+                  </CardTitle>
                   <Button size="sm" onClick={handleNewChat}>
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -463,96 +481,119 @@ export default function ChatPage() {
                 <ScrollArea className="h-full">
                   <div className="space-y-2">
                     {chatSessions.map((session) => (
-                      <div
-                        key={session.id}
+                      <Card 
+                        key={session.id} 
                         className={cn(
-                          "group p-3 rounded-lg border transition-all cursor-pointer hover:shadow-md",
+                          "overflow-hidden transition-all cursor-pointer",
                           currentSession?.id === session.id
-                            ? "bg-primary/10 border-primary"
-                            : "bg-card hover:bg-accent/50"
+                            ? "border-primary"
+                            : ""
                         )}
                       >
-                        {editingSessionId === session.id ? (
-                          <div className="space-y-2">
-                            <Input
-                              value={editingSessionName}
-                              onChange={(e) => setEditingSessionName(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') saveSessionName();
-                                if (e.key === 'Escape') cancelEditingSession();
-                              }}
-                              className="h-7 text-sm"
-                              autoFocus
-                            />
-                            <div className="flex gap-1">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={saveSessionName}
-                                className="h-6 w-6 p-0"
-                              >
-                                <Check className="h-3 w-3" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={cancelEditingSession}
-                                className="h-6 w-6 p-0"
-                              >
-                                <X className="h-3 w-3" />
-                              </Button>
+                        <CardContent>
+                          {editingSessionId === session.id ? (
+                            <div className="space-y-2">
+                              <Input
+                                value={editingSessionName}
+                                onChange={(e) => setEditingSessionName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') saveSessionName();
+                                  if (e.key === 'Escape') cancelEditingSession();
+                                }}
+                                className="h-7 text-sm"
+                                autoFocus
+                              />
+                              <div className="flex gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={saveSessionName}
+                                  className="h-6 w-6 p-0 shrink-0"
+                                >
+                                  <Check className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={cancelEditingSession}
+                                  className="h-6 w-6 p-0 shrink-0"
+                                >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </div>
                             </div>
-                          </div>
-                        ) : (
-                          <>
+                          ) : (
                             <div 
-                              className="flex items-start justify-between gap-2"
+                              className="flex items-center justify-between gap-2 min-w-0"
                               onClick={() => setCurrentSession(session)}
                             >
                               <div className="flex-1 min-w-0">
-                                <h3 className="font-medium text-sm truncate">
+                                <h3 className="font-medium text-sm">
                                   {session.name}
                                 </h3>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  {session.messages.length} message{session.messages.length !== 1 ? 's' : ''}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                  {new Date(session.updatedAt).toLocaleDateString()}
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  {session.messages.length} message{session.messages.length !== 1 ? 's' : ''} • {new Date(session.updatedAt).toLocaleDateString()}
                                 </p>
                               </div>
-                              <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    startEditingSession(session);
-                                  }}
-                                  className="h-6 w-6 p-0"
-                                >
-                                  <Edit3 className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteSession(session.id);
-                                  }}
-                                  className="h-6 w-6 p-0 text-destructive"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
+                              <div className="flex gap-1 shrink-0">
+                                <TooltipProvider delayDuration={300}>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          startEditingSession(session);
+                                        }}
+                                        className="h-6 w-6 p-0"
+                                      >
+                                        <Edit3 className="h-3 w-3" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>Edit name</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
+                                <TooltipProvider delayDuration={300}>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDeleteSession(session.id);
+                                        }}
+                                        className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>Delete session</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
                               </div>
                             </div>
-                          </>
-                        )}
-                      </div>
+                          )}
+                        </CardContent>
+                      </Card>
                     ))}
                     {chatSessions.length === 0 && (
-                      <p className="text-sm text-muted-foreground text-center py-8">
-                        No chat history yet. Start a new conversation!
-                      </p>
+                      <Empty>
+                        <EmptyHeader>
+                          <EmptyMedia variant="icon">
+                            <MessageSquare />
+                          </EmptyMedia>
+                          <EmptyTitle>No chat history</EmptyTitle>
+                          <EmptyDescription>
+                            Click + to start a new conversation
+                          </EmptyDescription>
+                        </EmptyHeader>
+                      </Empty>
                     )}
                   </div>
                 </ScrollArea>
@@ -565,16 +606,16 @@ export default function ChatPage() {
             "transition-all",
             showDatasetPanel ? "lg:col-span-7" : "lg:col-span-10"
           )}>
-            <Card className="h-full flex flex-col">
-              <CardHeader className="shrink-0">
+            <Card className="h-full flex flex-col shadow-sm">
+              <CardHeader className="shrink-0 border-b bg-muted/20">
                 <div className="flex items-center justify-between">
-                  <div>
+                  <div className="flex items-center gap-3">
                     <CardTitle>{currentSession?.name || 'Select a chat'}</CardTitle>
                     {selectedDatasetIds.length > 0 && (
-                      <CardDescription className="flex items-center gap-1 mt-1">
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Database className="h-3 w-3" />
-                        {selectedDatasetIds.length} dataset{selectedDatasetIds.length !== 1 ? 's' : ''} selected
-                      </CardDescription>
+                        {selectedDatasetIds.length} dataset{selectedDatasetIds.length !== 1 ? 's' : ''}
+                      </span>
                     )}
                   </div>
                   <Button
@@ -587,8 +628,6 @@ export default function ChatPage() {
                   </Button>
                 </div>
               </CardHeader>
-              
-              <Separator />
 
               {/* Messages Area */}
               <ScrollArea className="flex-1 p-6">
@@ -596,39 +635,42 @@ export default function ChatPage() {
                   <div className="space-y-4">
                     {currentSession.messages.length === 0 ? (
                       <div className="flex items-center justify-center h-full text-center">
-                        <div className="space-y-4">
-                          {selectedDatasetIds.length === 0 ? (
-                            <>
-                              <Database className="h-16 w-16 mx-auto text-muted-foreground/30" />
-                              <div>
-                                <h3 className="font-semibold text-lg">Select a dataset to begin</h3>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                  Choose one or more datasets from the panel on the right
-                                </p>
-                              </div>
-                              {!showDatasetPanel && (
+                        {selectedDatasetIds.length === 0 ? (
+                          <Empty className="border-0">
+                            <EmptyHeader>
+                              <EmptyMedia variant="icon">
+                                <Database />
+                              </EmptyMedia>
+                              <EmptyTitle>Select a dataset to begin</EmptyTitle>
+                              <EmptyDescription>
+                                Choose one or more datasets from the panel on the right
+                              </EmptyDescription>
+                            </EmptyHeader>
+                            {!showDatasetPanel && (
+                              <EmptyContent>
                                 <Button
                                   variant="outline"
                                   onClick={() => setShowDatasetPanel(true)}
-                                  className="mx-auto"
                                 >
                                   <Settings2 className="h-4 w-4 mr-2" />
                                   Show Datasets
                                 </Button>
-                              )}
-                            </>
-                          ) : (
-                            <>
-                              <MessageSquare className="h-16 w-16 mx-auto text-muted-foreground/30" />
-                              <div>
-                                <h3 className="font-semibold text-lg">Start a conversation</h3>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                  Ask questions about your selected datasets
-                                </p>
-                              </div>
-                            </>
-                          )}
-                        </div>
+                              </EmptyContent>
+                            )}
+                          </Empty>
+                        ) : (
+                          <Empty className="border-0">
+                            <EmptyHeader>
+                              <EmptyMedia variant="icon">
+                                <MessageSquare />
+                              </EmptyMedia>
+                              <EmptyTitle>Start a conversation</EmptyTitle>
+                              <EmptyDescription>
+                                Ask questions about your selected datasets
+                              </EmptyDescription>
+                            </EmptyHeader>
+                          </Empty>
+                        )}
                       </div>
                     ) : (
                       currentSession.messages.map((message) => (
@@ -670,12 +712,17 @@ export default function ChatPage() {
                   </div>
                 ) : (
                   <div className="flex items-center justify-center h-full">
-                    <div className="text-center space-y-3">
-                      <MessageSquare className="h-16 w-16 mx-auto text-muted-foreground/30" />
-                      <p className="text-muted-foreground">
-                        Select a chat session to continue
-                      </p>
-                    </div>
+                    <Empty className="border-0">
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <MessageSquare />
+                        </EmptyMedia>
+                        <EmptyTitle>No session selected</EmptyTitle>
+                        <EmptyDescription>
+                          Select a chat session from the left or create a new one
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
                   </div>
                 )}
               </ScrollArea>
@@ -709,11 +756,6 @@ export default function ChatPage() {
                     <Send className="h-4 w-4" />
                   </Button>
                 </div>
-                {selectedDatasetIds.length === 0 && (
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Please select at least one dataset to start chatting
-                  </p>
-                )}
               </div>
             </Card>
           </div>
@@ -721,254 +763,257 @@ export default function ChatPage() {
           {/* Right Sidebar: Dataset Selection & Quick Edit */}
           {showDatasetPanel && (
             <div className="lg:col-span-3">
-              <Card className="h-full flex flex-col">
-                <CardHeader className="shrink-0">
-                  <CardTitle className="flex items-center gap-2">
-                    <Database className="h-5 w-5" />
-                    Datasets
-                  </CardTitle>
-                  <CardDescription>
-                    Select and manage your datasets
-                  </CardDescription>
+              <Card className="h-full flex flex-col shadow-sm">
+                <CardHeader className="shrink-0 border-b bg-muted/20">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <MessageSquare className="h-5 w-5 text-primary" />
+                      Datasets
+                    </CardTitle>
+                  </div>
                 </CardHeader>
-                <CardContent className="flex-1 overflow-hidden">
-                  <ScrollArea className="h-full pr-4">
-                    <div className="space-y-6">
-                      {/* Dataset Selection */}
-                      <div className="space-y-3">
-                        <Label className="text-sm font-semibold">Available Datasets</Label>
-                        {datasets.map((dataset) => (
-                          <div
-                            key={dataset.id}
-                            className={cn(
-                              "p-3 rounded-lg border transition-all cursor-pointer",
-                              selectedDatasetIds.includes(dataset.id)
-                                ? "bg-primary/5 border-primary"
-                                : "bg-card hover:bg-accent/50"
-                            )}
-                            onClick={() => handleDatasetToggle(dataset.id)}
-                          >
-                            <div className="flex items-start gap-3">
-                              <Checkbox
-                                checked={selectedDatasetIds.includes(dataset.id)}
-                                onCheckedChange={() => handleDatasetToggle(dataset.id)}
-                                className="mt-1 pointer-events-none"
-                              />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <h4 className="font-medium text-sm">{dataset.name}</h4>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleEditDataset(dataset);
-                                    }}
-                                    className="h-7 w-7 p-0"
-                                  >
-                                    <Edit3 className="h-3 w-3" />
-                                  </Button>
-                                </div>
-                                <div className="space-y-1 mt-2">
-                                  {dataset.websites.map((website, idx) => (
-                                    <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1">
-                                      <Globe className="h-3 w-3" />
-                                      {website.url}
-                                    </div>
-                                  ))}
-                                </div>
-                                <Badge variant="secondary" className="mt-2 text-xs">
-                                  {dataset.status}
-                                </Badge>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Quick Edit Dataset */}
-                      {editingDataset && (
-                        <>
-                          <Separator />
-                          <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                              <Label className="text-sm font-semibold">
-                                Quick Edit: {editingDataset.name}
-                              </Label>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setEditingDataset(null)}
-                                className="h-7 w-7 p-0"
-                              >
-                                <X className="h-3 w-3" />
-                              </Button>
-                            </div>
-
-                            {/* Tree View */}
-                            <div className="space-y-2">
-                              {treeData.length > 0 && (
-                                <div className="flex gap-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => setExpandAllTree(true)}
-                                    className="h-7 text-xs flex-1"
-                                  >
-                                    <ChevronsUpDown className="h-3 w-3 mr-1" />
-                                    Expand
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => setExpandAllTree(false)}
-                                    className="h-7 text-xs flex-1"
-                                  >
-                                    <ChevronsDownUp className="h-3 w-3 mr-1" />
-                                    Collapse
-                                  </Button>
-                                </div>
-                              )}
-                              <div className="p-3 rounded-md bg-background border max-h-[300px] overflow-auto">
-                                {treeData.length > 0 ? (
-                                  treeData.map(node => (
-                                    <TreeNodeComponent
-                                      key={node.id}
-                                      node={node}
-                                      onRemoveNode={handleRemoveNode}
-                                      expandAll={expandAllTree}
-                                    />
-                                  ))
-                                ) : (
-                                  <p className="text-muted-foreground text-center p-4 text-xs">
-                                    No URLs in dataset
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Add Section */}
-                            <Collapsible open={showAddSection} onOpenChange={setShowAddSection}>
-                              <CollapsibleTrigger asChild>
-                                <Button variant="outline" size="sm" className="w-full">
-                                  <Plus className="h-3 w-3 mr-2" />
-                                  Add URLs
-                                  <ChevronDown 
-                                    className={cn(
-                                      "h-3 w-3 ml-auto transition-transform",
-                                      showAddSection && "rotate-180"
-                                    )}
-                                  />
+                <CardContent className="flex-1 flex flex-col overflow-hidden">
+                  <ScrollArea className={cn("flex-1", editingDataset && "flex-[0.4]")}>
+                    <div className="p-6 pr-4 space-y-3">
+                      <Label className="text-sm font-semibold">Available Datasets</Label>
+                      {datasets.map((dataset) => (
+                        <div
+                          key={dataset.id}
+                          className={cn(
+                            "p-3 rounded-lg border transition-all cursor-pointer",
+                            selectedDatasetIds.includes(dataset.id)
+                              ? "bg-primary/5 border-primary"
+                              : "bg-card hover:bg-accent/50"
+                          )}
+                          onClick={() => handleDatasetToggle(dataset.id)}
+                        >
+                          <div className="flex items-start gap-3">
+                            <Checkbox
+                              checked={selectedDatasetIds.includes(dataset.id)}
+                              onCheckedChange={() => handleDatasetToggle(dataset.id)}
+                              className="mt-1 pointer-events-none"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <h4 className="font-medium text-sm">{dataset.name}</h4>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditDataset(dataset);
+                                  }}
+                                  className="h-7 w-7 p-0"
+                                >
+                                  <Edit3 className="h-3 w-3" />
                                 </Button>
-                              </CollapsibleTrigger>
-                              <CollapsibleContent className="space-y-3 mt-3">
-                                {/* Add Website */}
-                                <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
-                                  <Label className="text-xs font-semibold">Website with Depth</Label>
-                                  <Input
-                                    placeholder="https://example.com"
-                                    value={newWebsiteUrl}
-                                    onChange={(e) => {
-                                      setNewWebsiteUrl(e.target.value);
-                                      if (newWebsiteUrlError) setNewWebsiteUrlError('');
-                                    }}
-                                    onBlur={(e) => {
-                                      const error = validateUrl(e.target.value);
-                                      setNewWebsiteUrlError(error);
-                                    }}
-                                    disabled={isAddingWebsite}
-                                    className={cn(
-                                      "h-8 text-xs",
-                                      newWebsiteUrlError && "border-red-500"
-                                    )}
-                                  />
-                                  {newWebsiteUrlError && (
-                                    <p className="text-xs text-red-500">{newWebsiteUrlError}</p>
-                                  )}
-                                  <div className="space-y-1">
-                                    <Label className="text-xs">Depth: {newWebsiteDepth}</Label>
-                                    <Slider
-                                      min={1}
-                                      max={10}
-                                      step={1}
-                                      value={[newWebsiteDepth]}
-                                      onValueChange={(value) => setNewWebsiteDepth(value[0])}
-                                      disabled={isAddingWebsite}
-                                    />
+                              </div>
+                              <div className="space-y-1 mt-2">
+                                {dataset.websites.map((website, idx) => (
+                                  <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1">
+                                    <Globe className="h-3 w-3" />
+                                    {website.url}
                                   </div>
-                                  <Button
-                                    size="sm"
-                                    onClick={handleAddWebsiteToDataset}
-                                    disabled={!newWebsiteUrl.trim() || isAddingWebsite || !!newWebsiteUrlError}
-                                    className="w-full h-7 text-xs"
-                                  >
-                                    {isAddingWebsite ? (
-                                      <>
-                                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                                        Adding...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Plus className="h-3 w-3 mr-1" />
-                                        Add Website
-                                      </>
-                                    )}
-                                  </Button>
-                                </div>
-
-                                {/* Add Individual URL */}
-                                <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
-                                  <Label className="text-xs font-semibold">Individual URL</Label>
-                                  <Input
-                                    placeholder="https://example.com/page"
-                                    value={newIndividualUrl}
-                                    onChange={(e) => {
-                                      setNewIndividualUrl(e.target.value);
-                                      if (newIndividualUrlError) setNewIndividualUrlError('');
-                                    }}
-                                    onBlur={(e) => {
-                                      const error = validateUrl(e.target.value);
-                                      setNewIndividualUrlError(error);
-                                    }}
-                                    disabled={isAddingUrl}
-                                    className={cn(
-                                      "h-8 text-xs",
-                                      newIndividualUrlError && "border-red-500"
-                                    )}
-                                  />
-                                  {newIndividualUrlError && (
-                                    <p className="text-xs text-red-500">{newIndividualUrlError}</p>
-                                  )}
-                                  <Button
-                                    size="sm"
-                                    onClick={handleAddIndividualUrlToDataset}
-                                    disabled={!newIndividualUrl.trim() || isAddingUrl || !!newIndividualUrlError}
-                                    className="w-full h-7 text-xs"
-                                  >
-                                    {isAddingUrl ? (
-                                      <>
-                                        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                                        Adding...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Plus className="h-3 w-3 mr-1" />
-                                        Add URL
-                                      </>
-                                    )}
-                                  </Button>
-                                </div>
-                              </CollapsibleContent>
-                            </Collapsible>
-
-                            <Button size="sm" className="w-full">
-                              Save Changes
-                            </Button>
+                                ))}
+                              </div>
+                              <Badge variant="secondary" className="mt-2 text-xs">
+                                {dataset.status}
+                              </Badge>
+                            </div>
                           </div>
-                        </>
-                      )}
+                        </div>
+                      ))}
                     </div>
                   </ScrollArea>
+
+                  {/* Quick Edit Dataset */}
+                  {editingDataset && (
+                    <>
+                      <Separator />
+                      <ScrollArea className="flex-1">
+                        <div className="p-6 pr-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-sm font-semibold">
+                              Quick Edit: {editingDataset.name}
+                            </Label>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setEditingDataset(null)}
+                              className="h-7 w-7 p-0"
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+
+                          {/* Tree View */}
+                          <div className="space-y-2">
+                            {treeData.length > 0 && (
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setExpandAllTree(true)}
+                                  className="h-7 text-xs flex-1"
+                                >
+                                  <ChevronsUpDown className="h-3 w-3 mr-1" />
+                                  Expand
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setExpandAllTree(false)}
+                                  className="h-7 text-xs flex-1"
+                                >
+                                  <ChevronsDownUp className="h-3 w-3 mr-1" />
+                                  Collapse
+                                </Button>
+                              </div>
+                            )}
+                            <div className="p-3 rounded-md bg-background border max-h-[300px] overflow-auto">
+                              {treeData.length > 0 ? (
+                                treeData.map(node => (
+                                  <TreeNodeComponent
+                                    key={node.id}
+                                    node={node}
+                                    onRemoveNode={handleRemoveNode}
+                                    expandAll={expandAllTree}
+                                  />
+                                ))
+                              ) : (
+                                <Empty className="p-3">
+                                  <EmptyHeader>
+                                    <EmptyMedia variant="icon">
+                                      <Globe />
+                                    </EmptyMedia>
+                                    <EmptyTitle className="text-xs">No URLs in dataset</EmptyTitle>
+                                  </EmptyHeader>
+                                </Empty>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Add Section */}
+                          <Collapsible open={showAddSection} onOpenChange={setShowAddSection}>
+                            <CollapsibleTrigger asChild>
+                              <Button variant="outline" size="sm" className="w-full">
+                                <Plus className="h-3 w-3 mr-2" />
+                                Add URLs
+                                <ChevronDown 
+                                  className={cn(
+                                    "h-3 w-3 ml-auto transition-transform",
+                                    showAddSection && "rotate-180"
+                                  )}
+                                />
+                              </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="space-y-3 mt-3">
+                              {/* Add Website */}
+                              <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                                <Label className="text-xs font-semibold">Website with Depth</Label>
+                                <Input
+                                  placeholder="https://example.com"
+                                  value={newWebsiteUrl}
+                                  onChange={(e) => {
+                                    setNewWebsiteUrl(e.target.value);
+                                    if (newWebsiteUrlError) setNewWebsiteUrlError('');
+                                  }}
+                                  onBlur={(e) => {
+                                    const error = validateUrl(e.target.value);
+                                    setNewWebsiteUrlError(error);
+                                  }}
+                                  disabled={isAddingWebsite}
+                                  className={cn(
+                                    "h-8 text-xs",
+                                    newWebsiteUrlError && "border-red-500"
+                                  )}
+                                />
+                                {newWebsiteUrlError && (
+                                  <p className="text-xs text-red-500">{newWebsiteUrlError}</p>
+                                )}
+                                <div className="space-y-1">
+                                  <Label className="text-xs">Depth: {newWebsiteDepth}</Label>
+                                  <Slider
+                                    min={1}
+                                    max={10}
+                                    step={1}
+                                    value={[newWebsiteDepth]}
+                                    onValueChange={(value) => setNewWebsiteDepth(value[0])}
+                                    disabled={isAddingWebsite}
+                                  />
+                                </div>
+                                <Button
+                                  size="sm"
+                                  onClick={handleAddWebsiteToDataset}
+                                  disabled={!newWebsiteUrl.trim() || isAddingWebsite || !!newWebsiteUrlError}
+                                  className="w-full h-7 text-xs"
+                                >
+                                  {isAddingWebsite ? (
+                                    <>
+                                      <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                      Adding...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Plus className="h-3 w-3 mr-1" />
+                                      Add Website
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+
+                              {/* Add Individual URL */}
+                              <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                                <Label className="text-xs font-semibold">Individual URL</Label>
+                                <Input
+                                  placeholder="https://example.com/page"
+                                  value={newIndividualUrl}
+                                  onChange={(e) => {
+                                    setNewIndividualUrl(e.target.value);
+                                    if (newIndividualUrlError) setNewIndividualUrlError('');
+                                  }}
+                                  onBlur={(e) => {
+                                    const error = validateUrl(e.target.value);
+                                    setNewIndividualUrlError(error);
+                                  }}
+                                  disabled={isAddingUrl}
+                                  className={cn(
+                                    "h-8 text-xs",
+                                    newIndividualUrlError && "border-red-500"
+                                  )}
+                                />
+                                {newIndividualUrlError && (
+                                  <p className="text-xs text-red-500">{newIndividualUrlError}</p>
+                                )}
+                                <Button
+                                  size="sm"
+                                  onClick={handleAddIndividualUrlToDataset}
+                                  disabled={!newIndividualUrl.trim() || isAddingUrl || !!newIndividualUrlError}
+                                  className="w-full h-7 text-xs"
+                                >
+                                  {isAddingUrl ? (
+                                    <>
+                                      <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                      Adding...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Plus className="h-3 w-3 mr-1" />
+                                      Add URL
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            </CollapsibleContent>
+                          </Collapsible>
+
+                          <Button size="sm" className="w-full">
+                            Save Changes
+                          </Button>
+                        </div>
+                      </ScrollArea>
+                    </>
+                  )}
                 </CardContent>
               </Card>
             </div>

@@ -15,6 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from '@/lib/auth-client';
+import { ModeToggle } from '@/components/mode-toggle';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -59,7 +60,8 @@ export function Navbar() {
         </div>
 
         {/* Right side with login/profile menu */}
-        <div className="flex flex-1 items-center justify-end">
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <ModeToggle />
           {isPending ? (
             <Button variant="ghost" size="sm" disabled>
               Loading...
