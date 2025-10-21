@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,8 @@ import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Globe, Brain, Pencil, Trash2, Plus, Play, Check, Clock, Loader2, ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
+import { Globe, Brain, Pencil, Trash2, Plus, Play, Check, Clock, Loader2, ChevronDown, ChevronsDownUp, ChevronsUpDown, CircleDashed } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { TreeNode, Dataset, WebsiteConfig } from '@/lib/types';
 import { TreeNodeComponent } from '@/components/tree-node';
@@ -286,6 +288,7 @@ export default function ScrapePage() {
 
     if (Object.keys(errors).length > 0) {
       setUrlErrors(errors);
+      toast.error('Please fix the URL errors before starting');
       return;
     }
 
@@ -302,6 +305,7 @@ export default function ScrapePage() {
       setDatasetName('');
       setWebsites([{ url: '', depth: 1 }]);
       setUrlErrors({});
+      toast.success(`Dataset "${newDataset.name}" created and crawling started!`);
     }
   };
 
@@ -357,9 +361,11 @@ export default function ScrapePage() {
         setNewWebsiteUrl('');
         setNewWebsiteDepth(1);
         setNewWebsiteUrlError('');
+        toast.success('Website added successfully!');
       } catch (error) {
         console.error('Invalid URL:', error);
         setNewWebsiteUrlError('Failed to add URL. Please check the format.');
+        toast.error('Failed to add website');
       } finally {
         setIsAddingWebsite(false);
       }
@@ -412,9 +418,11 @@ export default function ScrapePage() {
         
         setNewIndividualUrl('');
         setNewIndividualUrlError('');
+        toast.success('Individual URL added successfully!');
       } catch (error) {
         console.error('Invalid URL:', error);
         setNewIndividualUrlError('Failed to add URL. Please check the format.');
+        toast.error('Failed to add URL');
       } finally {
         setIsAddingUrl(false);
       }
@@ -436,20 +444,17 @@ export default function ScrapePage() {
   }, []);
 
   return (
-    <div className="bg-linear-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
+    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
       <div className="max-w-[2400px] mx-auto flex-1 flex flex-col w-full">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
           {/* Column 1: Configure Dataset */}
           <div className="flex flex-col gap-4 h-full">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="h-5 w-5" />
+            <Card className="shadow-sm">
+              <CardHeader className="border-b">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Globe className="h-5 w-5 text-primary" />
                   Configure Dataset
                 </CardTitle>
-                <CardDescription>
-                  Create a new dataset by specifying websites and crawl depth
-                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
@@ -540,17 +545,28 @@ export default function ScrapePage() {
             </Card>
 
             {/* Pending Datasets */}
-            <Card className="flex-1 flex flex-col">
-              <CardHeader>
-                <CardTitle className="text-lg">Pending Datasets</CardTitle>
+            <Card className="flex-1 flex flex-col shadow-sm">
+              <CardHeader className="border-b">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <CircleDashed className="h-5 w-5 text-primary" />
+                  Pending Datasets
+                </CardTitle>
                 <CardDescription>Current crawling progress</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 overflow-hidden">
                 <ScrollArea className="h-full pr-4">
                   {pendingDatasets.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-8">
-                      No pending datasets
-                    </p>
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <Clock />
+                        </EmptyMedia>
+                        <EmptyTitle>No pending datasets</EmptyTitle>
+                        <EmptyDescription>
+                          Start crawling to see progress here
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
                   ) : (
                     <div className="space-y-3">
                       {pendingDatasets.map((dataset) => (
@@ -664,15 +680,12 @@ export default function ScrapePage() {
 
           {/* Column 2: Available Datasets */}
           <div className="h-full">
-            <Card className="h-full flex flex-col">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Brain className="h-5 w-5" />
+            <Card className="h-full flex flex-col shadow-sm">
+              <CardHeader className="border-b">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Brain className="h-5 w-5 text-primary" />
                   Available Datasets
                 </CardTitle>
-                <CardDescription>
-                  Your completed datasets ready to use
-                </CardDescription>
               </CardHeader>
               <CardContent className="flex-1 overflow-hidden">
                 <ScrollArea className="h-full">
@@ -726,10 +739,10 @@ export default function ScrapePage() {
 
           {/* Column 3: Edit Dataset (Interactive Tree) */}
           <div className={cn("h-full", !showEditPanel && 'opacity-50')}>
-            <Card className="h-full flex flex-col">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Pencil className="h-5 w-5" />
+            <Card className="h-full flex flex-col shadow-sm">
+              <CardHeader className="border-b">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Pencil className="h-5 w-5 text-primary" />
                   {selectedDataset ? `Editing: ${selectedDataset.name}` : 'Edit Dataset'}
                 </CardTitle>
               </CardHeader>
@@ -772,9 +785,17 @@ export default function ScrapePage() {
                               />
                             ))
                           ) : (
-                            <p className="text-muted-foreground text-center p-4 text-sm">
-                              No URLs in dataset. Add websites or individual URLs below.
-                            </p>
+                            <Empty className="p-4">
+                              <EmptyHeader>
+                                <EmptyMedia variant="icon">
+                                  <Globe />
+                                </EmptyMedia>
+                                <EmptyTitle className="text-sm">No URLs in dataset</EmptyTitle>
+                                <EmptyDescription className="text-xs">
+                                  Add websites or individual URLs below
+                                </EmptyDescription>
+                              </EmptyHeader>
+                            </Empty>
                           )}
                         </div>
                       </div>
@@ -952,11 +973,18 @@ export default function ScrapePage() {
                     </div>
                   </ScrollArea>
                 ) : (
-                  <div className="flex items-center justify-center h-full text-muted-foreground">
-                    <div className="text-center space-y-2">
-                      <Pencil className="h-12 w-12 mx-auto opacity-20" />
-                      <p className="text-sm">Select a dataset to begin editing</p>
-                    </div>
+                  <div className="flex items-center justify-center h-full">
+                    <Empty className="border-0">
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <Pencil />
+                        </EmptyMedia>
+                        <EmptyTitle>No dataset selected</EmptyTitle>
+                        <EmptyDescription>
+                          Select a dataset from the middle column to edit
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
                   </div>
                 )}
               </CardContent>
