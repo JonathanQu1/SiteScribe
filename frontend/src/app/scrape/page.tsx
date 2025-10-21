@@ -157,8 +157,8 @@ export default function ScrapePage() {
   const [treeData, setTreeData] = useState<TreeNode[]>(sampleTreeData);
   const [showEditPanel, setShowEditPanel] = useState(false);
 
-  // Expanded pending datasets
-  const [expandedPendingId, setExpandedPendingId] = useState<string | null>(null);
+  // Expanded pending datasets (array to allow multiple expanded)
+  const [expandedPendingIds, setExpandedPendingIds] = useState<string[]>([]);
   
   // Tree expand/collapse state
   const [expandAllTree, setExpandAllTree] = useState<boolean | undefined>(undefined);
@@ -436,21 +436,11 @@ export default function ScrapePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-6">
-      <div className="max-w-[1800px] mx-auto">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Brain className="h-8 w-8" />
-            Data Scraping
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-1">
-            Configure, manage, and edit your web scraping datasets
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="bg-linear-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
+      <div className="max-w-[2400px] mx-auto flex-1 flex flex-col w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
           {/* Column 1: Configure Dataset */}
-          <div className="space-y-6">
+          <div className="flex flex-col gap-4 h-full">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -550,13 +540,13 @@ export default function ScrapePage() {
             </Card>
 
             {/* Pending Datasets */}
-            <Card>
+            <Card className="flex-1 flex flex-col">
               <CardHeader>
                 <CardTitle className="text-lg">Pending Datasets</CardTitle>
                 <CardDescription>Current crawling progress</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[500px] pr-4">
+              <CardContent className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full pr-4">
                   {pendingDatasets.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-8">
                       No pending datasets
@@ -566,8 +556,14 @@ export default function ScrapePage() {
                       {pendingDatasets.map((dataset) => (
                         <Collapsible
                           key={dataset.id}
-                          open={expandedPendingId === dataset.id}
-                          onOpenChange={(open) => setExpandedPendingId(open ? dataset.id : null)}
+                          open={expandedPendingIds.includes(dataset.id)}
+                          onOpenChange={(open) => {
+                            setExpandedPendingIds(prev => 
+                              open 
+                                ? [...prev, dataset.id]
+                                : prev.filter(id => id !== dataset.id)
+                            );
+                          }}
                         >
                           <div className="border rounded-lg overflow-hidden">
                             <CollapsibleTrigger asChild>
@@ -577,7 +573,7 @@ export default function ScrapePage() {
                                     <ChevronDown 
                                       className={cn(
                                         "h-4 w-4 transition-transform",
-                                        expandedPendingId === dataset.id && "rotate-180"
+                                        expandedPendingIds.includes(dataset.id) && "rotate-180"
                                       )}
                                     />
                                     <p className="font-medium text-sm">{dataset.name}</p>
@@ -601,7 +597,7 @@ export default function ScrapePage() {
                             
                             <CollapsibleContent>
                               <div className="border-t bg-muted/30">
-                                <ScrollArea className="max-h-[400px]">
+                                <ScrollArea className="max-h-[500px]">
                                   <div className="p-3 space-y-2">
                                     {dataset.websites.map((website, idx) => (
                                     <div key={idx} className="p-2 bg-background rounded border space-y-2">
@@ -667,8 +663,8 @@ export default function ScrapePage() {
           </div>
 
           {/* Column 2: Available Datasets */}
-          <div>
-            <Card className="h-full">
+          <div className="h-full">
+            <Card className="h-full flex flex-col">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Brain className="h-5 w-5" />
@@ -678,8 +674,8 @@ export default function ScrapePage() {
                   Your completed datasets ready to use
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[calc(100vh-280px)]">
+              <CardContent className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full">
                   <div className="space-y-3">
                     {datasets.map((dataset) => (
                       <Card key={dataset.id} className="overflow-hidden">
@@ -729,18 +725,18 @@ export default function ScrapePage() {
           </div>
 
           {/* Column 3: Edit Dataset (Interactive Tree) */}
-          <div className={!showEditPanel ? 'opacity-50' : ''}>
-            <Card className="h-full">
+          <div className={cn("h-full", !showEditPanel && 'opacity-50')}>
+            <Card className="h-full flex flex-col">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Pencil className="h-5 w-5" />
                   {selectedDataset ? `Editing: ${selectedDataset.name}` : 'Edit Dataset'}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 overflow-hidden">
                 {showEditPanel && selectedDataset ? (
-                  <ScrollArea className="h-[calc(100vh-280px)]">
-                    <div className="pr-4 space-y-6">
+                  <ScrollArea className="h-full">
+                    <div className="pr-4 space-y-4">
                       {/* Current Dataset Tree - Moved to Top */}
                       <div className="space-y-2">
                         {treeData.length > 0 && (
@@ -956,7 +952,7 @@ export default function ScrapePage() {
                     </div>
                   </ScrollArea>
                 ) : (
-                  <div className="flex items-center justify-center h-[calc(100vh-280px)] text-muted-foreground">
+                  <div className="flex items-center justify-center h-full text-muted-foreground">
                     <div className="text-center space-y-2">
                       <Pencil className="h-12 w-12 mx-auto opacity-20" />
                       <p className="text-sm">Select a dataset to begin editing</p>

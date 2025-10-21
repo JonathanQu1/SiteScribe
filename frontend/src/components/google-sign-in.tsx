@@ -1,19 +1,36 @@
 "use client"
 
 import { useState } from "react"
+import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 import { Loader2 } from "lucide-react"
 
 export function GoogleSignIn() {
   const [isLoading, setIsLoading] = useState(false)
+  const pathname = usePathname()
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true)
     try {
+      // Smart redirect based on current page
+      let callbackURL = "/chat" // Default to chat page
+      
+      if (pathname === "/scrape") {
+        // If on dataset page, keep them there
+        callbackURL = "/scrape"
+      } else if (pathname === "/chat") {
+        // If on chat page, keep them there
+        callbackURL = "/chat"
+      } else if (pathname === "/") {
+        // If signing in from home/login page, go to chat
+        callbackURL = "/chat"
+      }
+      // For any other page (like /debug), default to /chat
+      
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/" // Redirect back to home page after sign in
+        callbackURL
       })
     } catch (error) {
       console.error("Sign in error:", error)
