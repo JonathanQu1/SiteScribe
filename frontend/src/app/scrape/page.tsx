@@ -49,6 +49,36 @@ const initialDatasets: Dataset[] = [
       { url: 'https://docs.example.com', depth: 4 }
     ],
     createdAt: '2025-10-20'
+  },
+  {
+    id: '4',
+    name: 'Documentation Site',
+    status: 'completed',
+    progress: 100,
+    websites: [
+      { url: 'https://docs.example.com', depth: 4 }
+    ],
+    createdAt: '2025-10-20'
+  },
+  {
+    id: '5',
+    name: 'Documentation Site',
+    status: 'completed',
+    progress: 100,
+    websites: [
+      { url: 'https://docs.example.com', depth: 4 }
+    ],
+    createdAt: '2025-10-20'
+  },
+  {
+    id: '6',
+    name: 'Documentation Site',
+    status: 'completed',
+    progress: 100,
+    websites: [
+      { url: 'https://docs.example.com', depth: 4 }
+    ],
+    createdAt: '2025-10-20'
   }
 ];
 
@@ -444,11 +474,13 @@ export default function ScrapePage() {
   }, []);
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
-      <div className="max-w-[2400px] mx-auto flex-1 flex flex-col w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-1 lg:p-3 h-[calc(100vh-4rem)]">
+      <div className="max-w-[2400px] mx-auto h-full w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-1 lg:gap-3 h-full">
           {/* Column 1: Configure Dataset */}
-          <div className="flex flex-col gap-4 h-full">
+          <div className="h-full min-h-0 overflow-hidden">
+            <ScrollArea className="h-full">
+              <div className="flex flex-col gap-1 lg:gap-3">
             <Card className="shadow-sm">
               <CardHeader className="border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -545,7 +577,7 @@ export default function ScrapePage() {
             </Card>
 
             {/* Pending Datasets */}
-            <Card className="flex-1 flex flex-col shadow-sm">
+            <Card className="shadow-sm">
               <CardHeader className="border-b">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <CircleDashed className="h-5 w-5 text-primary" />
@@ -553,8 +585,7 @@ export default function ScrapePage() {
                 </CardTitle>
                 <CardDescription>Current crawling progress</CardDescription>
               </CardHeader>
-              <CardContent className="flex-1 overflow-hidden">
-                <ScrollArea className="h-full pr-4">
+              <CardContent>
                   {pendingDatasets.length === 0 ? (
                     <Empty>
                       <EmptyHeader>
@@ -673,23 +704,24 @@ export default function ScrapePage() {
                       ))}
                     </div>
                   )}
-                </ScrollArea>
               </CardContent>
             </Card>
+              </div>
+            </ScrollArea>
           </div>
 
           {/* Column 2: Available Datasets */}
-          <div className="h-full">
+          <div className="h-full min-h-0">
             <Card className="h-full flex flex-col shadow-sm">
-              <CardHeader className="border-b">
+              <CardHeader className="shrink-0 border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Brain className="h-5 w-5 text-primary" />
                   Available Datasets
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 overflow-hidden">
+              <CardContent className="flex-1 min-h-0 overflow-hidden p-0">
                 <ScrollArea className="h-full">
-                  <div className="space-y-3">
+                  <div className="px-6 space-y-3">
                     {datasets.map((dataset) => (
                       <Card key={dataset.id} className="overflow-hidden">
                         <CardContent className="p-4">
@@ -738,18 +770,18 @@ export default function ScrapePage() {
           </div>
 
           {/* Column 3: Edit Dataset (Interactive Tree) */}
-          <div className={cn("h-full", !showEditPanel && 'opacity-50')}>
+          <div className={cn("h-full min-h-0", !showEditPanel && 'opacity-50')}>
             <Card className="h-full flex flex-col shadow-sm">
-              <CardHeader className="border-b">
+              <CardHeader className="shrink-0 border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Pencil className="h-5 w-5 text-primary" />
                   {selectedDataset ? `Editing: ${selectedDataset.name}` : 'Edit Dataset'}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 overflow-hidden">
+              <CardContent className="flex-1 min-h-0 overflow-hidden p-0">
                 {showEditPanel && selectedDataset ? (
                   <ScrollArea className="h-full">
-                    <div className="pr-4 space-y-4">
+                    <div className="px-6 space-y-4">
                       {/* Current Dataset Tree - Moved to Top */}
                       <div className="space-y-2">
                         {treeData.length > 0 && (
@@ -807,8 +839,8 @@ export default function ScrapePage() {
                         <Card>
                           <CollapsibleTrigger asChild>
                             <button className="w-full cursor-pointer">
-                              <CardHeader>
-                                <div className="flex items-center justify-between">
+                              <CardHeader className="flex items-center justify-center">
+                                <div className="flex items-center justify-between w-full">
                                   <div className="flex items-center gap-2">
                                     <Plus className="h-4 w-4" />
                                     <CardTitle className="text-sm">Add Websites to Dataset</CardTitle>
@@ -973,7 +1005,7 @@ export default function ScrapePage() {
                     </div>
                   </ScrollArea>
                 ) : (
-                  <div className="flex items-center justify-center h-full">
+                  <div className="flex items-center justify-center h-full p-6">
                     <Empty className="border-0">
                       <EmptyHeader>
                         <EmptyMedia variant="icon">
