@@ -444,11 +444,11 @@ export default function ScrapePage() {
   }, []);
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4">
-      <div className="max-w-[2400px] mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
+      <div className="max-w-[2400px] mx-auto flex-1 flex flex-col w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
           {/* Column 1: Configure Dataset */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 h-full">
             <Card className="shadow-sm">
               <CardHeader className="border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -545,7 +545,7 @@ export default function ScrapePage() {
             </Card>
 
             {/* Pending Datasets */}
-            <Card className="shadow-sm">
+            <Card className="flex-1 flex flex-col shadow-sm">
               <CardHeader className="border-b">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <CircleDashed className="h-5 w-5 text-primary" />
@@ -553,7 +553,8 @@ export default function ScrapePage() {
                 </CardTitle>
                 <CardDescription>Current crawling progress</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full pr-4">
                   {pendingDatasets.length === 0 ? (
                     <Empty>
                       <EmptyHeader>
@@ -672,79 +673,83 @@ export default function ScrapePage() {
                       ))}
                     </div>
                   )}
+                </ScrollArea>
               </CardContent>
             </Card>
           </div>
 
           {/* Column 2: Available Datasets */}
-          <div>
-            <Card className="shadow-sm">
+          <div className="h-full">
+            <Card className="h-full flex flex-col shadow-sm">
               <CardHeader className="border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Brain className="h-5 w-5 text-primary" />
                   Available Datasets
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {datasets.map((dataset) => (
-                    <Card key={dataset.id} className="overflow-hidden">
-                      <CardContent className="p-4">
-                        <div className="space-y-3">
-                          <div>
-                            <h3 className="font-semibold text-base">{dataset.name}</h3>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              Created: {dataset.createdAt}
-                            </p>
-                          </div>
-                          
-                          <div className="space-y-1">
-                            {dataset.websites.map((website, idx) => (
-                              <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Globe className="h-3 w-3" />
-                                {website.url} (depth: {website.depth})
-                              </div>
-                            ))}
-                          </div>
+              <CardContent className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full">
+                  <div className="space-y-3">
+                    {datasets.map((dataset) => (
+                      <Card key={dataset.id} className="overflow-hidden">
+                        <CardContent className="p-4">
+                          <div className="space-y-3">
+                            <div>
+                              <h3 className="font-semibold text-base">{dataset.name}</h3>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                Created: {dataset.createdAt}
+                              </p>
+                            </div>
+                            
+                            <div className="space-y-1">
+                              {dataset.websites.map((website, idx) => (
+                                <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Globe className="h-3 w-3" />
+                                  {website.url} (depth: {website.depth})
+                                </div>
+                              ))}
+                            </div>
 
-                          <div className="flex gap-2">
-                            <Button 
-                              size="sm" 
-                              className="flex-1"
-                              variant="default"
-                            >
-                              Use Dataset
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleEditDataset(dataset)}
-                            >
-                              <Pencil className="h-3 w-3 mr-1" />
-                              Edit
-                            </Button>
+                            <div className="flex gap-2">
+                              <Button 
+                                size="sm" 
+                                className="flex-1"
+                                variant="default"
+                              >
+                                Use Dataset
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleEditDataset(dataset)}
+                              >
+                                <Pencil className="h-3 w-3 mr-1" />
+                                Edit
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </ScrollArea>
               </CardContent>
             </Card>
           </div>
 
           {/* Column 3: Edit Dataset (Interactive Tree) */}
-          <div className={cn("", !showEditPanel && 'opacity-50')}>
-            <Card className="shadow-sm">
+          <div className={cn("h-full", !showEditPanel && 'opacity-50')}>
+            <Card className="h-full flex flex-col shadow-sm">
               <CardHeader className="border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Pencil className="h-5 w-5 text-primary" />
                   {selectedDataset ? `Editing: ${selectedDataset.name}` : 'Edit Dataset'}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 overflow-hidden">
                 {showEditPanel && selectedDataset ? (
-                  <div className="space-y-4">
+                  <ScrollArea className="h-full">
+                    <div className="pr-4 space-y-4">
                       {/* Current Dataset Tree - Moved to Top */}
                       <div className="space-y-2">
                         {treeData.length > 0 && (
@@ -966,8 +971,9 @@ export default function ScrapePage() {
                         </Button>
                       </div>
                     </div>
+                  </ScrollArea>
                 ) : (
-                  <div className="flex items-center justify-center py-8">
+                  <div className="flex items-center justify-center h-full">
                     <Empty className="border-0">
                       <EmptyHeader>
                         <EmptyMedia variant="icon">
