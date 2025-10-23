@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea,ScrollBar } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
@@ -465,7 +465,7 @@ export default function ChatPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
           {/* Left Sidebar: Chat History */}
           <div className="lg:col-span-2">
-            <Card className="h-full flex flex-col shadow-sm">
+            <Card className="h-full max-h-[calc(100vh-200px)] flex flex-col shadow-sm">
               <CardHeader className="shrink-0 border-b bg-muted/20">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg flex items-center gap-2">
@@ -630,7 +630,7 @@ export default function ChatPage() {
               </CardHeader>
 
               {/* Messages Area */}
-              <ScrollArea className="flex-1 p-6">
+              <ScrollArea className="flex-1 max-h-[calc(70vh-200px)] p-6">
                 {currentSession ? (
                   <div className="space-y-4">
                     {currentSession.messages.length === 0 ? (
@@ -762,8 +762,8 @@ export default function ChatPage() {
 
           {/* Right Sidebar: Dataset Selection & Quick Edit */}
           {showDatasetPanel && (
-            <div className="lg:col-span-3">
-              <Card className="h-full flex flex-col shadow-sm">
+            <div className="lg:col-span-3 min-h-0">
+              <Card className="h-full max-h-[calc(100vh-200px)] flex flex-col shadow-sm">
                 <CardHeader className="shrink-0 border-b bg-muted/20">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -772,8 +772,8 @@ export default function ChatPage() {
                     </CardTitle>
                   </div>
                 </CardHeader>
-                <CardContent className="flex-1 flex flex-col overflow-hidden">
-                  <ScrollArea className={cn("flex-1", editingDataset && "flex-[0.4]")}>
+                <CardContent className="flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+                  <ScrollArea className="h-full">
                     <div className="p-6 pr-4 space-y-3">
                       <Label className="text-sm font-semibold">Available Datasets</Label>
                       {datasets.map((dataset) => (
@@ -824,13 +824,11 @@ export default function ChatPage() {
                         </div>
                       ))}
                     </div>
-                  </ScrollArea>
 
                   {/* Quick Edit Dataset */}
                   {editingDataset && (
                     <>
-                      <Separator />
-                      <ScrollArea className="flex-1">
+                      <Separator className="my-2" />
                         <div className="p-6 pr-4 space-y-3">
                           <div className="flex items-center justify-between">
                             <Label className="text-sm font-semibold">
@@ -1011,9 +1009,9 @@ export default function ChatPage() {
                             Save Changes
                           </Button>
                         </div>
-                      </ScrollArea>
-                    </>
+                      </>
                   )}
+                  </ScrollArea>
                 </CardContent>
               </Card>
             </div>
