@@ -499,7 +499,7 @@ export default function ChatPage() {
           {/* Left Sidebar: Chat History */}
           <div className="h-full min-h-0 w-[280px] shrink-0">
             <Card className="h-full flex flex-col shadow-sm p-1">
-              <CardHeader className="shrink-0 border-b bg-muted/20">
+              <CardHeader className="text-md shrink-0 border-b ">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-lg flex items-center gap-2 truncate">
                     <MessageSquare className="h-5 w-5 text-primary shrink-0" />
@@ -625,10 +625,10 @@ export default function ChatPage() {
           {/* Center: Chat Messages */}
           <div className="flex-1 h-full min-h-0">
             <Card className="h-full flex flex-col shadow-sm">
-              <CardHeader className="shrink-0 border-b bg-muted/20">
+              <CardHeader className="text-md shrink-0 border-b ">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <CardTitle>{currentSession?.name || 'Select a chat'}</CardTitle>
+                    <CardTitle className="text-lg">{currentSession?.name || 'Select a chat'}</CardTitle>
                     {selectedDatasetIds.length > 0 && (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Database className="h-3 w-3" />
@@ -789,7 +789,7 @@ export default function ChatPage() {
           {showDatasetPanel && (
             <div className="w-[350px] shrink-0 h-full min-h-0">
               <Card className="h-full flex flex-col shadow-sm">
-                <CardHeader className="shrink-0 border-b bg-muted/20">
+                <CardHeader className="text-md shrink-0 border-b ">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <MessageSquare className="h-5 w-5 text-primary" />
