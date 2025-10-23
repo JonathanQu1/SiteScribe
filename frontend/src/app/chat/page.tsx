@@ -19,6 +19,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { 
   MessageSquare, 
   Send, 
@@ -33,7 +39,8 @@ import {
   Settings2,
   Edit3,
   Check,
-  X
+  X,
+  MoreHorizontal
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ChatSession, ChatMessage, Dataset, TreeNode, WebsiteConfig } from '@/lib/types';
@@ -218,12 +225,17 @@ export default function ChatPage() {
   // Update selected datasets when session changes
   useEffect(() => {
     if (currentSession) {
+      console.log('📋 Session changed:', currentSession.name);
+      console.log('📊 Selected datasets:', currentSession.datasetIds);
       setSelectedDatasetIds(currentSession.datasetIds);
     }
   }, [currentSession]);
 
   const handleSendMessage = async () => {
     if (!messageInput.trim() || !currentSession) return;
+
+    console.log('💬 Sending message:', messageInput);
+    console.log('📊 Using datasets:', selectedDatasetIds);
 
     const newUserMessage: ChatMessage = {
       id: `msg-${Date.now()}`,
@@ -248,6 +260,7 @@ export default function ChatPage() {
 
     // Simulate AI response
     setTimeout(() => {
+      console.log('🤖 Generating AI response...');
       const assistantMessage: ChatMessage = {
         id: `msg-${Date.now()}`,
         role: 'assistant',
@@ -270,6 +283,8 @@ export default function ChatPage() {
   };
 
   const handleNewChat = () => {
+    console.log('✨ Creating new chat session');
+    console.log('📊 Initial datasets:', selectedDatasetIds);
     const newSession: ChatSession = {
       id: `session-${Date.now()}`,
       name: 'New Chat',
@@ -286,6 +301,7 @@ export default function ChatPage() {
   };
 
   const handleDeleteSession = (sessionId: string) => {
+    console.log('🗑️ Deleting session:', sessionId);
     const filteredSessions = chatSessions.filter(s => s.id !== sessionId);
     setChatSessions(filteredSessions);
     if (currentSession?.id === sessionId) {
@@ -296,10 +312,15 @@ export default function ChatPage() {
 
   const handleDatasetToggle = (datasetId: string) => {
     setSelectedDatasetIds(prev => {
-      if (prev.includes(datasetId)) {
-        return prev.filter(id => id !== datasetId);
-      }
-      return [...prev, datasetId];
+      const isRemoving = prev.includes(datasetId);
+      const newIds = isRemoving 
+        ? prev.filter(id => id !== datasetId)
+        : [...prev, datasetId];
+      
+      console.log(isRemoving ? '➖ Removing dataset:' : '➕ Adding dataset:', datasetId);
+      console.log('📊 Updated dataset selection:', newIds);
+      
+      return newIds;
     });
   };
 
@@ -459,38 +480,50 @@ export default function ChatPage() {
     setEditingSessionName('');
   };
 
+  // Log grid layout info
+  const gridLayout = {
+    smallScreen: "grid-cols-10",
+    largeScreen: "xl:grid-cols-12",
+    chatHistory: "col-span-2 xl:col-span-2",
+    chatMessages: showDatasetPanel ? "col-span-5 xl:col-span-7" : "col-span-8 xl:col-span-10",
+    datasetPanel: "col-span-3 xl:col-span-3"
+  };
+  
+  console.log('📐 Grid Layout:', gridLayout);
+  console.log('📊 Show Dataset Panel:', showDatasetPanel);
+
   return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-4 h-full flex flex-col">
-      <div className="max-w-[2400px] mx-auto flex-1 flex flex-col w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-1 xl:p-3 h-[calc(100vh-4rem)]">
+      <div className="max-w-[2400px] mx-auto h-full w-full">
+        <div className="flex gap-1 xl:gap-3 h-full">
           {/* Left Sidebar: Chat History */}
-          <div className="lg:col-span-2">
-            <Card className="h-full flex flex-col shadow-sm">
-              <CardHeader className="shrink-0 border-b bg-muted/20">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <MessageSquare className="h-5 w-5 text-primary" />
-                    Chat History
+          <div className="h-full min-h-0 w-[280px] shrink-0">
+            <Card className="h-full flex flex-col shadow-sm p-1">
+              <CardHeader className="text-md shrink-0 border-b ">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-lg flex items-center gap-2 truncate">
+                    <MessageSquare className="h-5 w-5 text-primary shrink-0" />
+                    <span className="truncate">Chat History</span>
                   </CardTitle>
                   <Button size="sm" onClick={handleNewChat}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="flex-1 overflow-hidden">
-                <ScrollArea className="h-full">
-                  <div className="space-y-2">
+              <CardContent className="flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+                <ScrollArea className="h-full w-full">
+                  <div className="space-y-1 px-0.5">
                     {chatSessions.map((session) => (
                       <Card 
                         key={session.id} 
                         className={cn(
-                          "overflow-hidden transition-all cursor-pointer",
+                          "overflow-hidden transition-all cursor-pointer w-full max-w-full box-border",
                           currentSession?.id === session.id
                             ? "border-primary"
                             : ""
                         )}
                       >
-                        <CardContent>
+                        <CardContent className="px-2">
                           {editingSessionId === session.id ? (
                             <div className="space-y-2">
                               <Input
@@ -500,7 +533,7 @@ export default function ChatPage() {
                                   if (e.key === 'Enter') saveSessionName();
                                   if (e.key === 'Escape') cancelEditingSession();
                                 }}
-                                className="h-7 text-sm"
+                                className="h-7 text-sm w-full"
                                 autoFocus
                               />
                               <div className="flex gap-1">
@@ -524,59 +557,47 @@ export default function ChatPage() {
                             </div>
                           ) : (
                             <div 
-                              className="flex items-center justify-between gap-2 min-w-0"
+                              className="flex items-center justify-between gap-2 min-w-0 group"
                               onClick={() => setCurrentSession(session)}
                             >
                               <div className="flex-1 min-w-0">
-                                <h3 className="font-medium text-sm">
+                                <h3 className="font-medium text-sm truncate">
                                   {session.name}
                                 </h3>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  {session.messages.length} message{session.messages.length !== 1 ? 's' : ''} • {new Date(session.updatedAt).toLocaleDateString()}
-                                </p>
                               </div>
-                              <div className="flex gap-1 shrink-0">
-                                <TooltipProvider delayDuration={300}>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          startEditingSession(session);
-                                        }}
-                                        className="h-6 w-6 p-0"
-                                      >
-                                        <Edit3 className="h-3 w-3" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                      <p>Edit name</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
-                                <TooltipProvider delayDuration={300}>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDeleteSession(session.id);
-                                        }}
-                                        className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                                      >
-                                        <Trash2 className="h-3 w-3" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                      <p>Delete session</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
-                              </div>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="h-6 w-6 p-0"
+                                  >
+                                    <MoreHorizontal className="h-3 w-3" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      startEditingSession(session);
+                                    }}
+                                  >
+                                    <Edit3 className="h-3 w-3 mr-2" />
+                                    Edit name
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleDeleteSession(session.id);
+                                    }}
+                                    className="text-destructive focus:text-destructive"
+                                  >
+                                    <Trash2 className="h-3 w-3 mr-2" />
+                                    Delete
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           )}
                         </CardContent>
@@ -602,15 +623,12 @@ export default function ChatPage() {
           </div>
 
           {/* Center: Chat Messages */}
-          <div className={cn(
-            "transition-all",
-            showDatasetPanel ? "lg:col-span-7" : "lg:col-span-10"
-          )}>
+          <div className="flex-1 h-full min-h-0">
             <Card className="h-full flex flex-col shadow-sm">
-              <CardHeader className="shrink-0 border-b bg-muted/20">
+              <CardHeader className="text-md shrink-0 border-b ">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <CardTitle>{currentSession?.name || 'Select a chat'}</CardTitle>
+                    <CardTitle className="text-lg">{currentSession?.name || 'Select a chat'}</CardTitle>
                     {selectedDatasetIds.length > 0 && (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Database className="h-3 w-3" />
@@ -621,7 +639,10 @@ export default function ChatPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setShowDatasetPanel(!showDatasetPanel)}
+                    onClick={() => {
+                      console.log('🔄 Toggling dataset panel:', !showDatasetPanel);
+                      setShowDatasetPanel(!showDatasetPanel);
+                    }}
                   >
                     <Settings2 className="h-4 w-4 mr-2" />
                     {showDatasetPanel ? 'Hide' : 'Show'} Datasets
@@ -630,7 +651,9 @@ export default function ChatPage() {
               </CardHeader>
 
               {/* Messages Area */}
-              <ScrollArea className="flex-1 p-6">
+              <CardContent className="flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+                <ScrollArea className="h-full">
+                  <div className="px-2 space-y-3">
                 {currentSession ? (
                   <div className="space-y-4">
                     {currentSession.messages.length === 0 ? (
@@ -725,7 +748,9 @@ export default function ChatPage() {
                     </Empty>
                   </div>
                 )}
-              </ScrollArea>
+                  </div>
+                </ScrollArea>
+              </CardContent>
 
               <Separator />
 
@@ -762,9 +787,9 @@ export default function ChatPage() {
 
           {/* Right Sidebar: Dataset Selection & Quick Edit */}
           {showDatasetPanel && (
-            <div className="lg:col-span-3">
+            <div className="w-[350px] shrink-0 h-full min-h-0">
               <Card className="h-full flex flex-col shadow-sm">
-                <CardHeader className="shrink-0 border-b bg-muted/20">
+                <CardHeader className="text-md shrink-0 border-b ">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <MessageSquare className="h-5 w-5 text-primary" />
@@ -772,9 +797,10 @@ export default function ChatPage() {
                     </CardTitle>
                   </div>
                 </CardHeader>
-                <CardContent className="flex-1 flex flex-col overflow-hidden">
-                  <ScrollArea className={cn("flex-1", editingDataset && "flex-[0.4]")}>
-                    <div className="p-6 pr-4 space-y-3">
+                <CardContent className="flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+                  <div className={cn("overflow-hidden min-h-0", editingDataset ? "flex-[0.4]" : "flex-1")}>
+                    <ScrollArea className="h-full">
+                      <div className="px-2 space-y-3">
                       <Label className="text-sm font-semibold">Available Datasets</Label>
                       {datasets.map((dataset) => (
                         <div
@@ -823,15 +849,17 @@ export default function ChatPage() {
                           </div>
                         </div>
                       ))}
-                    </div>
-                  </ScrollArea>
+                      </div>
+                    </ScrollArea>
+                  </div>
 
                   {/* Quick Edit Dataset */}
                   {editingDataset && (
                     <>
                       <Separator />
-                      <ScrollArea className="flex-1">
-                        <div className="p-6 pr-4 space-y-3">
+                      <div className="flex-1 min-h-0 overflow-hidden">
+                        <ScrollArea className="h-full">
+                          <div className="p-6 space-y-3">
                           <div className="flex items-center justify-between">
                             <Label className="text-sm font-semibold">
                               Quick Edit: {editingDataset.name}
@@ -1010,8 +1038,9 @@ export default function ChatPage() {
                           <Button size="sm" className="w-full">
                             Save Changes
                           </Button>
-                        </div>
-                      </ScrollArea>
+                          </div>
+                        </ScrollArea>
+                      </div>
                     </>
                   )}
                 </CardContent>

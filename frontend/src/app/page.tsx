@@ -13,7 +13,7 @@ export default function Home() {
 
   if (isPending) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-2 lg:p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-3">
             <Skeleton className="h-8 w-3/4 mx-auto" />
@@ -43,7 +43,7 @@ export default function Home() {
 
   // Not authenticated - show login page
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-2 lg:p-4">
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-1 text-center border-b bg-muted/20">
           <CardTitle className="text-3xl font-bold">Welcome to SiteScribe</CardTitle>
