@@ -39,16 +39,14 @@ export function Navbar() {
 
   return (
     <nav className="border-b bg-background">
-      <div className="flex h-16 items-center px-4">
+      <div className="flex h-14 items-center px-4">
         {/* Brand logo on left */}
-        <div className="flex-1">
-          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <div className="font-bold text-xl text-primary">SiteScribe</div>
-          </Link>
-        </div>
+        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+          <div className="font-bold text-xl text-primary">SiteScribe</div>
+        </Link>
         
         {/* Centered navigation items */}
-        <div className="flex items-center gap-6">
+        <div className="flex flex-1 items-center justify-center gap-6">
           <Link 
             href="/scrape"
             className={cn(
@@ -72,7 +70,7 @@ export function Navbar() {
         </div>
 
         {/* Right side with login/profile menu */}
-        <div className="flex flex-1 items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2">
           <ModeToggle />
           {isPending ? (
             <Button variant="ghost" size="sm" disabled>
@@ -81,11 +79,11 @@ export function Navbar() {
           ) : session?.user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full cursor-pointer hover:opacity-80 transition-opacity">
-                  <Avatar className="h-10 w-10 cursor-pointer">
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full cursor-pointer hover:opacity-80 transition-opacity">
+                  <Avatar className="h-8 w-8 cursor-pointer">
                     <AvatarImage src={session.user.image || ''} alt={session.user.name || 'User'} />
                     <AvatarFallback className="bg-primary/10">
-                      <User className="h-5 w-5" />
+                      <User className="h-4 w-4" />
                     </AvatarFallback>
                   </Avatar>
                 </Button>
