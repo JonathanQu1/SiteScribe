@@ -474,14 +474,14 @@ export default function ScrapePage() {
   }, []);
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-1 lg:p-3 h-[calc(100vh-4rem)]">
+    <div className="bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 p-1 lg:p-3 h-[calc(100vh-4rem)]">
       <div className="max-w-[2400px] mx-auto h-full w-full">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-1 lg:gap-3 h-full">
           {/* Column 1: Configure Dataset */}
           <div className="h-full min-h-0 overflow-hidden">
             <ScrollArea className="h-full">
               <div className="flex flex-col gap-1 lg:gap-3">
-            <Card className="shadow-sm">
+            <Card className="shadow-none bg-white dark:bg-background">
               <CardHeader className="border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Globe className="h-5 w-5 text-primary" />
@@ -577,7 +577,7 @@ export default function ScrapePage() {
             </Card>
 
             {/* Pending Datasets */}
-            <Card className="shadow-sm">
+            <Card className="shadow-none bg-white dark:bg-background">
               <CardHeader className="border-b">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <CircleDashed className="h-5 w-5 text-primary" />
@@ -712,7 +712,7 @@ export default function ScrapePage() {
 
           {/* Column 2: Available Datasets */}
           <div className="h-full min-h-0">
-            <Card className="h-full flex flex-col shadow-sm">
+            <Card className="h-full flex flex-col shadow-none bg-white dark:bg-background">
               <CardHeader className="shrink-0 border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Brain className="h-5 w-5 text-primary" />
@@ -771,7 +771,7 @@ export default function ScrapePage() {
 
           {/* Column 3: Edit Dataset (Interactive Tree) */}
           <div className={cn("h-full min-h-0", !showEditPanel && 'opacity-50')}>
-            <Card className="h-full flex flex-col shadow-sm">
+            <Card className="h-full flex flex-col shadow-none bg-white dark:bg-background">
               <CardHeader className="shrink-0 border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Pencil className="h-5 w-5 text-primary" />

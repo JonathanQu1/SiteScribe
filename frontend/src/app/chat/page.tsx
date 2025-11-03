@@ -493,12 +493,12 @@ export default function ChatPage() {
   console.log('📊 Show Dataset Panel:', showDatasetPanel);
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-1 xl:p-3 h-[calc(100vh-4rem)]">
+    <div className="bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 p-1 xl:p-3 h-[calc(100vh-4rem)]">
       <div className="max-w-[2400px] mx-auto h-full w-full">
         <div className="flex gap-1 xl:gap-3 h-full">
           {/* Left Sidebar: Chat History */}
           <div className="h-full min-h-0 w-[280px] shrink-0">
-            <Card className="h-full flex flex-col shadow-sm p-1">
+            <Card className="h-full flex flex-col shadow-none p-1 bg-white dark:bg-card">
               <CardHeader className="text-md shrink-0 border-b ">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-lg flex items-center gap-2 truncate">
@@ -516,11 +516,9 @@ export default function ChatPage() {
                     {chatSessions.map((session) => (
                       <Card 
                         key={session.id} 
+                        aria-selected={currentSession?.id === session.id}
                         className={cn(
-                          "overflow-hidden transition-all cursor-pointer w-full max-w-full box-border",
-                          currentSession?.id === session.id
-                            ? "border-primary"
-                            : ""
+                          "overflow-hidden transition-all cursor-pointer w-full max-w-full box-border bg-white dark:bg-card"
                         )}
                       >
                         <CardContent className="px-2">
@@ -561,7 +559,13 @@ export default function ChatPage() {
                               onClick={() => setCurrentSession(session)}
                             >
                               <div className="flex-1 min-w-0">
-                                <h3 className="font-medium text-sm truncate">
+                                <h3 className={cn(
+                                  "font-medium text-sm truncate rounded-md px-2 py-1 transition-colors cursor-pointer hover:bg-accent/40 dark:hover:bg-accent/15",
+                                  currentSession?.id === session.id
+                                  ? "bg-background"
+                                  : "hover:bg-slate-200"
+                                )}
+                                >
                                   {session.name}
                                 </h3>
                               </div>
@@ -624,7 +628,7 @@ export default function ChatPage() {
 
           {/* Center: Chat Messages */}
           <div className="flex-1 h-full min-h-0">
-            <Card className="h-full flex flex-col shadow-sm">
+            <Card className="h-full flex flex-col shadow-none bg-white dark:bg-card">
               <CardHeader className="text-md shrink-0 border-b ">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -787,8 +791,8 @@ export default function ChatPage() {
 
           {/* Right Sidebar: Dataset Selection & Quick Edit */}
           {showDatasetPanel && (
-            <div className="w-[350px] shrink-0 h-full min-h-0">
-              <Card className="h-full flex flex-col shadow-sm">
+            <div className="w-[350px] shrink-0 h-full p-1 min-h-0">
+              <Card className="h-full flex flex-col shadow-none bg-white dark:bg-card">
                 <CardHeader className="text-md shrink-0 border-b ">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -809,7 +813,7 @@ export default function ChatPage() {
                             "p-3 rounded-lg border transition-all cursor-pointer",
                             selectedDatasetIds.includes(dataset.id)
                               ? "bg-primary/5 border-primary"
-                              : "bg-card hover:bg-accent/50"
+                              : "bg-card :bg-accent/50hover"
                           )}
                           onClick={() => handleDatasetToggle(dataset.id)}
                         >

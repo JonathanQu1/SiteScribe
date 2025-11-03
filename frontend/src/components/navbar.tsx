@@ -38,7 +38,7 @@ export function Navbar() {
   };
 
   return (
-    <nav className="border-b bg-background">
+    <nav className="border-b bg-white dark:bg-background">
       <div className="flex h-14 items-center px-4">
         {/* Brand logo on left */}
         <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
