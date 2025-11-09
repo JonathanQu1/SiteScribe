@@ -1,0 +1,16 @@
+aiofiles
+aiohttp
+beautifulsoup4
+bs4
+certifi
+chromadb
+curl_cffi
+gradio
+langchain
+langchain-community
+langchain-openai
+openai
+python-dotenv
+streamlit
+tiktoken
+treelib 
