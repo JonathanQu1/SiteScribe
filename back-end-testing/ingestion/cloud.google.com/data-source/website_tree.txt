@@ -1,0 +1,160 @@
+https://cloud.google.com
+├── about-vm-tenancy
+├── access-overview
+├── adding-removing-ssh-keys
+├── artifact-registry-os-packages
+├── capturing-vm-screenshots
+├── change-service-account
+├── changing-machine-type-of-stopped-instance
+├── checking-instance-status
+├── committed-use-discounts-overview
+├── configure-idle-reservation-recommendations
+├── configure-machine-type-recommendations
+├── configure-ntp
+├── configure-underutilized-reservation-recommendations
+├── configuring-idle-vm-recommendations
+├── connecting-to-instance
+├── connecting-to-sac
+├── connecting-to-windows
+├── copy-vm-between-projects
+├── create-hpc-vm
+├── create-instance-with-gcbdr-backup-plan
+├── create-ipv6-instance
+├── create-ptr-record
+├── create-rhel-byos-vm
+├── create-shared-future-reservations
+├── create-single-project-future-reservations
+├── create-start-instance
+├── create-use-preemptible
+├── create-use-spot
+├── create-vm-from-custom-image
+├── create-vm-from-instance-template
+├── create-vm-from-public-image
+├── create-vm-from-shared-image
+├── create-vm-from-similar-instance
+├── create-vm-ops-agent-monitoring-logging
+├── create-vm-specific-subnet
+├── create-vm-with-additional-non-boot-disks
+├── create-workload-optimized-instance
+├── creating-instance-with-custom-machine-type
+├── custom-hostname-vm
+├── customize-visible-cores
+├── deleting-instance
+├── detect-compute-engine
+├── disable-graceful-shutdown
+├── enable-graceful-shutdown
+├── enable-instance-virtual-display
+├── enabling-virtio-rng
+├── future-reservations-overview
+├── get-list
+├── get-uuid
+├── graceful-shutdown-overview
+├── host-maintenance-options
+├── host-maintenance-overview
+├── idle-vm-recommendations-overview
+├── instance-creation-overview
+├── instance-lifecycle
+├── interacting-with-serial-console
+├── limit-vm-runtime
+├── live-migration
+├── live-migration-process
+├── manage-placement-policies
+├── managing-instance-access
+├── merge-and-split-commitments
+├── migrating-interfaces-between-networks
+├── modify-future-reservations
+├── monitor-plan-host-maintenance-event
+├── moving-instance-across-zones
+├── multiple
+│   ├── about-bulk-creation
+│   └── create-in-bulk
+├── nested-virtualization
+│   ├── creating-nested-vms
+│   ├── enabling
+│   ├── managing-constraint
+│   └── overview
+├── observe-monitor-vms
+├── permissions-tutorial
+├── placement-policies-overview
+├── preemptible
+├── preventing-accidental-vm-deletion
+├── protecting-resources-vpc-service-controls
+├── rename-instance
+├── renew-commitments-automatically
+├── reservation-recommendations-overview
+├── reservations-consume
+├── reservations-delete
+├── reservations-modify
+├── reservations-monitor
+├── reservations-overview
+├── reservations-prevent-consumption
+├── reservations-shared
+├── reservations-single-project
+├── reservations-view
+├── reservations-with-commitments
+├── reset-instance
+├── schedule-instance-start-stop
+├── set-threads-per-core
+├── setting-instance-scheduling-options
+├── signing-up-committed-use-discounts
+├── simulating-host-maintenance
+├── specify-min-cpu-platform
+├── spot
+├── sql-server
+│   ├── adding-sql-server-license
+│   ├── adding-sql-server-license-to-linux
+│   ├── best-practices
+│   ├── cloning-a-microsoft-sql-server-database-on-compute-engine
+│   ├── cloning-a-mysql-database-on-compute-engine
+│   ├── configure-availability
+│   ├── configure-availability-dnn
+│   ├── configure-failover-cluster-instance
+│   ├── configure-failover-cluster-instance-pd-multi-writer
+│   ├── creating-sql-server-instances
+│   ├── deploying-highly-available-mysql-cluster-with-drbd-on-compute-engine
+│   ├── deploying-microsoft-sql-server-multi-regional-disaster-recovery
+│   ├── disaster-recovery-for-microsoft-sql-server
+│   ├── dr-for-microsoft-sql-server-with-async-pd
+│   ├── mysql-remote-access
+│   └── setup-mysql
+├── ssh
+├── startup-scripts
+│   ├── linux
+│   └── windows
+├── stop-start-instance
+├── suspend-resume-instance
+├── suspend-stop-reset-instances-overview
+├── transfer-files
+├── transfer-files-windows
+├── trigger-host-maintenance-event
+├── update-instance-properties
+├── upgrade-commitment-term
+├── use-compact-placement-policies
+├── use-spread-placement-policies
+├── verifying-instance-identity
+├── view-and-apply-idle-reservation-recommendations
+├── view-and-apply-underutilized-reservation-recommendations
+├── view-and-understand-vm-insights
+├── view-graceful-shutdown
+├── view-network-properties
+├── view-placement-policies
+├── view-references-between-resources
+├── view-visible-cores
+├── view-vm-details
+├── view-vm-image
+├── viewing-and-applying-idle-vm-recommendations
+├── viewing-compute-operations
+├── viewing-serial-port-output
+└── windows
+    ├── automate-pw-generation
+    ├── best-practices
+    ├── connecting-powershell
+    ├── creating-managing-windows-instances
+    ├── creating-windows-os-image
+    ├── creating-windows-persistent-disk-snapshot
+    ├── deploying-microsoft-exchange-server-2016-on-compute-engine
+    ├── deploying-microsoft-sharepoint-server-on-compute-engine
+    ├── generating-credentials
+    ├── ms-licensing
+    ├── ms-licensing-faq
+    └── windows-best-practices

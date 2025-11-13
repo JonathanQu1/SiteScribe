@@ -1,0 +1,65 @@
+https://www.sjsu.edu
+├── faculty-emeriti
+│   ├── ahmet-bindal.php
+│   ├── donald-hung.php
+│   ├── haluk-ozemek.php
+│   ├── harry-li.php
+│   ├── index.php
+│   ├── ron-mak.php
+│   ├── sigurd-meldal.php
+│   └── weider-yu.php
+├── index.php
+├── lecturer
+│   ├── ammar-rayes.php
+│   ├── andrew-bond.php
+│   ├── anna-meng.php
+│   ├── bapi-vinnakota.php
+│   ├── brett-hartbeck.php
+│   ├── chandrasekar-vuppalapati.php
+│   ├── chao-li-tarng.php
+│   ├── charles-zhang.php
+│   ├── charley-abboud.php
+│   ├── dan-harkey.php
+│   ├── faramarz-mortezaie.php
+│   ├── frank-butt.php
+│   ├── frank-lin.php
+│   ├── gopinath-k-vinodh.php
+│   ├── hungwen-li.php
+│   ├── index.php
+│   ├── ishie-eswar.php
+│   ├── jahan-ghofraniha.php
+│   ├── john-gash.php
+│   ├── juan-gomez.php
+│   ├── kevin-nguyen.php
+│   ├── michael-larkin.php
+│   ├── paul-nguyen.php
+│   ├── preetpal-kang.php
+│   ├── rakesh-ranjan.php
+│   ├── richard-sinn.php
+│   ├── robert-bruce.php
+│   ├── shai-silberman.php
+│   ├── sithu-aung.php
+│   ├── sriram-rao.php
+│   └── wo-tak-wu.php
+├── officehours.php
+├── staff
+│   └── index.php
+└── tenure-line
+    ├── ben-reed.php
+    ├── bernardo-flores.php
+    ├── carlos-rojas.php
+    ├── gheorghi-guzun.php
+    ├── gokay-saldamli.php
+    ├── haonan-wang.php
+    ├── index.php
+    ├── jerry-gao.php
+    ├── jorjeta-jetcheva.php
+    ├── jun-liu.php
+    ├── kaikai-liu.php
+    ├── magdalini-eirinaki.php
+    ├── mahima-agumbe-suresh.php
+    ├── mohamed-fayad.php
+    ├── rod-fatoohi.php
+    ├── wencen-wu.php
+    ├── xiao-su.php
+    └── younghee-park.php
