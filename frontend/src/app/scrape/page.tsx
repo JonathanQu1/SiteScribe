@@ -1,7 +1,29 @@
 "use client";
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+
+// Helper function to get formatted timestamp
+const getTimestamp = () => {
+  const now = new Date();
+  return {
+    timestamp: now.toISOString(),
+    time: now.toLocaleTimeString('en-US', { hour12: false, fractionalSecondDigits: 3 })
+  };
+};
+
+// Helper to log with timestamp
+const logWithTime = (level: 'log' | 'warn' | 'error', ...args: any[]) => {
+  const { timestamp, time } = getTimestamp();
+  const [message, ...rest] = args;
+  if (typeof message === 'string') {
+    console[level](`[${time}] ${message}`, { timestamp, ...rest });
+  } else {
+    console[level](`[${time}]`, { timestamp }, message, ...rest);
+  }
+};
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,98 +37,20 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { Globe, Brain, Pencil, Trash2, Plus, Play, Check, Clock, Loader2, ChevronDown, ChevronsDownUp, ChevronsUpDown, CircleDashed } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { TreeNode, Dataset, WebsiteConfig } from '@/lib/types';
+import type { TreeNode } from '@/lib/types';
 import { TreeNodeComponent } from '@/components/tree-node';
-
-// Fake data for demonstration
-const initialDatasets: Dataset[] = [
-  {
-    id: '1',
-    name: 'E-commerce Product Pages',
-    status: 'completed',
-    progress: 100,
-    websites: [
-      { url: 'https://example.com/products', depth: 3 }
-    ],
-    createdAt: '2025-10-15'
-  },
-  {
-    id: '2',
-    name: 'Blog Articles',
-    status: 'completed',
-    progress: 100,
-    websites: [
-      { url: 'https://example.com/blog', depth: 2 }
-    ],
-    createdAt: '2025-10-18'
-  },
-  {
-    id: '3',
-    name: 'Documentation Site',
-    status: 'completed',
-    progress: 100,
-    websites: [
-      { url: 'https://docs.example.com', depth: 4 }
-    ],
-    createdAt: '2025-10-20'
-  },
-  {
-    id: '4',
-    name: 'Documentation Site',
-    status: 'completed',
-    progress: 100,
-    websites: [
-      { url: 'https://docs.example.com', depth: 4 }
-    ],
-    createdAt: '2025-10-20'
-  },
-  {
-    id: '5',
-    name: 'Documentation Site',
-    status: 'completed',
-    progress: 100,
-    websites: [
-      { url: 'https://docs.example.com', depth: 4 }
-    ],
-    createdAt: '2025-10-20'
-  },
-  {
-    id: '6',
-    name: 'Documentation Site',
-    status: 'completed',
-    progress: 100,
-    websites: [
-      { url: 'https://docs.example.com', depth: 4 }
-    ],
-    createdAt: '2025-10-20'
-  }
-];
-
-const initialPendingDatasets: Dataset[] = [
-  {
-    id: 'p1',
-    name: 'News Articles',
-    status: 'processing',
-    progress: 45,
-    websites: [
-      { url: 'https://news.example.com', depth: 2, status: 'completed', progress: 100, pagesScraped: 156, totalPages: 156 },
-      { url: 'https://news.example.com/sports', depth: 3, status: 'processing', progress: 65, pagesScraped: 89, totalPages: 137 },
-      { url: 'https://news.example.com/tech', depth: 2, status: 'pending', progress: 0, pagesScraped: 0, totalPages: 0 }
-    ],
-    createdAt: '2025-10-21'
-  },
-  {
-    id: 'p2',
-    name: 'API Documentation',
-    status: 'processing',
-    progress: 15,
-    websites: [
-      { url: 'https://api.example.com/docs', depth: 3, status: 'processing', progress: 35, pagesScraped: 12, totalPages: 34 },
-      { url: 'https://api.example.com/guides', depth: 2, status: 'pending', progress: 0, pagesScraped: 0, totalPages: 0 }
-    ],
-    createdAt: '2025-10-21'
-  }
-];
+import { createDataset, subscribeToProgress, getDatasets, getLinkResults, deleteDataset, deletePage, deleteFolder, urlsToTree, addWebsiteToDataset, type ProgressUpdate, type Dataset, type WebsiteConfig } from '@/lib/api';
+import { useSession } from '@/lib/auth-client';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // Sample tree data for editing
 const sampleTreeData: TreeNode[] = [
@@ -176,14 +120,28 @@ const sampleTreeData: TreeNode[] = [
 ];
 
 export default function ScrapePage() {
+  // Get user session
+  const { data: session } = useSession();
+  const userId = session?.user?.id || null;
+  const router = useRouter();
+
   // Column 1: Configure Dataset
   const [datasetName, setDatasetName] = useState('');
   const [websites, setWebsites] = useState<WebsiteConfig[]>([{ url: '', depth: 1 }]);
-  const [pendingDatasets, setPendingDatasets] = useState<Dataset[]>(initialPendingDatasets);
+  const [pendingDatasets, setPendingDatasets] = useState<Dataset[]>([]);
+  
+  // Track which datasets have already shown completion notifications
+  const completedNotificationsShown = useRef<Set<string>>(new Set());
+  // Track which datasets have already triggered a refresh on completion to prevent duplicate requests
+  const completedRefreshTriggered = useRef<Set<string>>(new Set());
 
   // Column 2: Available Datasets
-  const [datasets, setDatasets] = useState<Dataset[]>(initialDatasets);
+  const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [selectedDataset, setSelectedDataset] = useState<Dataset | null>(null);
+  
+  // Loading state
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [isLoadingTreeData, setIsLoadingTreeData] = useState(false);
 
   // Column 3: Edit Dataset (Tree)
   const [treeData, setTreeData] = useState<TreeNode[]>(sampleTreeData);
@@ -207,6 +165,16 @@ export default function ScrapePage() {
   const [urlErrors, setUrlErrors] = useState<Record<number, string>>({});
   const [newWebsiteUrlError, setNewWebsiteUrlError] = useState('');
   const [newIndividualUrlError, setNewIndividualUrlError] = useState('');
+  
+  // Dataset name validation state
+  const [datasetNameError, setDatasetNameError] = useState('');
+
+  // Start crawling loading state
+  const [isStartingCrawling, setIsStartingCrawling] = useState(false);
+
+  // Delete dataset dialog state
+  const [datasetToDelete, setDatasetToDelete] = useState<Dataset | null>(null);
+  const [deletingDatasetId, setDeletingDatasetId] = useState<string | null>(null);
 
   // URL validation function
   const validateUrl = (url: string): string => {
@@ -238,48 +206,222 @@ export default function ScrapePage() {
     }
   };
 
-  // Dynamic progress updates
+  // Load datasets function - wrapped in useCallback to prevent stale closures
+  const loadDatasets = useCallback(async (isInitial = false) => {
+    try {
+      // Only show loading spinner on initial load
+      if (isInitial) {
+        setIsInitialLoad(true);
+      }
+      const allDatasets = await getDatasets();
+      
+      // Deduplicate datasets by ID to prevent duplicates
+      const uniqueDatasets = Array.from(
+        new Map(allDatasets.map(d => [d.id, d])).values()
+      );
+      
+      const pending = uniqueDatasets.filter(d => d.status === 'pending' || d.status === 'processing');
+      const completed = uniqueDatasets.filter(d => d.status === 'completed' || d.status === 'failed');
+      
+      setPendingDatasets(pending);
+      setDatasets(completed);
+    } catch (error) {
+      logWithTime('error', 'Failed to load datasets:', error);
+      // Only show error toast on initial load, not on polling updates
+      if (isInitial) {
+        toast.error('Failed to load datasets. Make sure the backend API is running.');
+      }
+    } finally {
+      if (isInitial) {
+        setIsInitialLoad(false);
+      }
+    }
+  }, [userId]);
+
+  // Load datasets on mount - only poll if there are pending datasets
   useEffect(() => {
+    loadDatasets(true); // Initial load
+  }, [loadDatasets]);
+
+  // Only poll for dataset updates if there are pending/processing datasets
+  useEffect(() => {
+    const hasPending = pendingDatasets.some(d => d.status === 'pending' || d.status === 'processing');
+    
+    if (!hasPending) {
+      // No pending datasets, no need to poll
+      return;
+    }
+    
+    // Poll every 10 seconds only when there are pending datasets
     const interval = setInterval(() => {
-      setPendingDatasets(prevDatasets => 
-        prevDatasets.map(dataset => {
-          if (dataset.status === 'processing' && dataset.progress < 100) {
-            const increment = Math.random() * 3;
-            const newProgress = Math.min(100, dataset.progress + increment);
-            
-            // Update website progress too
-            const updatedWebsites = dataset.websites.map(website => {
-              if (website.status === 'processing' && website.progress && website.progress < 100) {
-                const webIncrement = Math.random() * 5;
-                const newWebProgress = Math.min(100, website.progress + webIncrement);
-                const newPagesScraped = website.totalPages 
-                  ? Math.floor((newWebProgress / 100) * website.totalPages)
-                  : website.pagesScraped;
-                
-                return {
-                  ...website,
-                  progress: newWebProgress,
-                  pagesScraped: newPagesScraped,
-                  status: (newWebProgress >= 100 ? 'completed' : 'processing') as 'pending' | 'processing' | 'completed'
-                };
-              }
-              return website;
+      loadDatasets(false); // Update, not initial load
+    }, 10000);
+    
+    return () => clearInterval(interval);
+  }, [pendingDatasets.length, loadDatasets]); // Only re-run when pending datasets count changes
+
+  // Subscribe to progress updates for processing datasets
+  useEffect(() => {
+    const cleanupFunctions: (() => void)[] = [];
+
+    // Only proceed if user is authenticated
+    if (!userId) {
+      return;
+    }
+
+    pendingDatasets.forEach(dataset => {
+      if (dataset.status === 'processing') {
+        // Subscribe to progress updates (async)
+        subscribeToProgress(
+          dataset.id,
+          (update: ProgressUpdate) => {
+            logWithTime('log', `[Progress Update] Dataset: ${dataset.id} (${dataset.name})`, {
+              phase: update.phase,
+              status: update.status,
+              progress: update.progress,
+              message: update.message,
+              details: update.details
             });
 
-            return {
-              ...dataset,
-              progress: newProgress,
-              websites: updatedWebsites,
-              status: (newProgress >= 100 ? 'completed' : 'processing') as 'pending' | 'processing' | 'completed'
-            };
-          }
-          return dataset;
-        })
-      );
-    }, 2000); // Update every 2 seconds
+            setPendingDatasets(prevDatasets =>
+              prevDatasets.map(d => {
+                if (d.id === dataset.id) {
+                  const previousStatus = d.status;
+                  const previousPhase = d.phase;
+                  
+                  // Always update dataset-level properties
+                  const updatedDataset = {
+                    ...d,
+                    progress: update.progress,
+                    status: update.status as 'pending' | 'processing' | 'completed' | 'failed',
+                    phase: update.phase || d.phase, // Keep existing phase if update doesn't have one
+                    message: update.message || d.message,
+                  };
 
-    return () => clearInterval(interval);
-  }, []);
+                  logWithTime('log', `[Status Change] Dataset: ${dataset.id}`, {
+                    previousStatus,
+                    newStatus: updatedDataset.status,
+                    previousPhase,
+                    newPhase: updatedDataset.phase,
+                    progress: updatedDataset.progress,
+                    message: updatedDataset.message
+                  });
+
+                  // Update website progress if details are provided
+                  if (update.details && update.details.website_index !== undefined) {
+                    const websiteIdx = update.details.website_index;
+                    logWithTime('log', `[Website Update] Dataset: ${dataset.id}, Website Index: ${websiteIdx}`, {
+                      website_url: update.details.website_url,
+                      website_status: update.details.website_status,
+                      progress_pct: update.details.progress_pct,
+                      phase: update.phase
+                    });
+                    
+                    updatedDataset.websites = updatedDataset.websites.map((w, idx) => {
+                      if (idx === websiteIdx) {
+                        return {
+                          ...w,
+                          status: (update.details?.website_status || w.status) as 'pending' | 'processing' | 'completed' | 'failed',
+                          progress: update.details?.progress_pct ?? w.progress ?? 0,
+                          phase: (update.phase === 'scraping' || update.phase === 'ingestion') ? update.phase : w.phase,
+                          message: update.message || w.message,
+                        };
+                      }
+                      return w;
+                    });
+                  } else {
+                    // Even if no website_index, update dataset-level phase if provided
+                    if (update.phase) {
+                      updatedDataset.phase = update.phase;
+                    }
+                  }
+
+                  // Only mark as fully completed when phase is 'complete' (not just when scraping phase completes)
+                  // This ensures we don't show "completed" when scraping is done but embedding is still pending
+                  if (updatedDataset.status === 'completed' && update.phase === 'complete') {
+                    const alreadyShown = completedNotificationsShown.current.has(dataset.id);
+                    const alreadyRefreshed = completedRefreshTriggered.current.has(dataset.id);
+                    
+                    logWithTime('log', `[Completion] Dataset: ${dataset.id}`, {
+                      status: 'completed',
+                      phase: update.phase,
+                      notificationAlreadyShown: alreadyShown,
+                      refreshAlreadyTriggered: alreadyRefreshed,
+                      willShowNotification: !alreadyShown,
+                      willRefresh: !alreadyRefreshed
+                    });
+
+                    // Only show notification once per dataset
+                    if (!alreadyShown) {
+                      completedNotificationsShown.current.add(dataset.id);
+                      logWithTime('log', `[Notification] Showing completion toast for dataset: ${dataset.id}`);
+                    }
+
+                    // Only refresh once per dataset to prevent duplicate GET requests
+                    if (!alreadyRefreshed) {
+                      completedRefreshTriggered.current.add(dataset.id);
+                      setTimeout(() => {
+                        setPendingDatasets(prev => prev.filter(d => d.id !== dataset.id));
+                        // Refresh datasets from API instead of manually adding to prevent duplicates
+                        loadDatasets(false); // Update, not initial load
+                        if (!alreadyShown) {
+                          toast.success(`Dataset "${updatedDataset.name}" completed!`);
+                        }
+                      }, 1000);
+                    } else {
+                      logWithTime('log', `[Completion] Skipping duplicate refresh for dataset: ${dataset.id}`);
+                      // Still remove from pending, but don't refresh again
+                      setTimeout(() => {
+                        setPendingDatasets(prev => prev.filter(d => d.id !== dataset.id));
+                      }, 1000);
+                    }
+                  }
+
+                  // If failed, show error
+                  if (updatedDataset.status === 'failed') {
+                    logWithTime('error', `[Failure] Dataset: ${dataset.id}`, {
+                      status: 'failed',
+                      message: update.message,
+                      error: update.details?.error
+                    });
+                    toast.error(`Dataset "${updatedDataset.name}" failed: ${update.message}`);
+                  }
+
+                  return updatedDataset;
+                }
+                return d;
+              })
+            );
+          },
+          (error) => {
+            logWithTime('error', `[Progress Stream Error] Dataset: ${dataset.id}`, {
+              error,
+              errorMessage: error instanceof Error ? error.message : String(error)
+            });
+            toast.error('Lost connection to progress updates');
+          },
+          () => {
+            logWithTime('log', `[Progress Stream Complete] Dataset: ${dataset.id} - Stream closed`);
+            // Note: Don't call loadDatasets here - the progress update handler already handles
+            // completion and calls loadDatasets when status becomes 'completed' to avoid duplicate requests
+          },
+          userId
+        ).then(cleanup => {
+          cleanupFunctions.push(cleanup);
+        }).catch(error => {
+          logWithTime('error', `[Subscribe Error] Dataset: ${dataset.id}`, {
+            error,
+            errorMessage: error instanceof Error ? error.message : String(error)
+          });
+          toast.error('Failed to subscribe to progress updates');
+        });
+      }
+    });
+
+    return () => {
+      cleanupFunctions.forEach(cleanup => cleanup());
+    };
+  }, [pendingDatasets, userId, loadDatasets]);
 
   const handleAddWebsite = () => {
     setWebsites([...websites, { url: '', depth: 1 }]);
@@ -304,7 +446,7 @@ export default function ScrapePage() {
     }
   };
 
-  const handleStartCrawling = () => {
+  const handleStartCrawling = async () => {
     // Validate all URLs before submission
     const errors: Record<number, string> = {};
     websites.forEach((website, index) => {
@@ -322,29 +464,295 @@ export default function ScrapePage() {
       return;
     }
 
-    if (datasetName && websites.some(w => w.url)) {
-      const newDataset: Dataset = {
-        id: `p${Date.now()}`,
-        name: datasetName,
-        status: 'pending',
-        progress: 0,
-        websites: websites.filter(w => w.url),
-        createdAt: new Date().toISOString().split('T')[0]
-      };
+    if (!datasetName || !websites.some(w => w.url)) {
+      toast.error('Please provide a dataset name and at least one website URL');
+      return;
+    }
+
+    // Check for duplicate dataset name
+    const allDatasets = [...datasets, ...pendingDatasets];
+    const duplicateExists = allDatasets.some(d => d.name === datasetName.trim());
+    if (duplicateExists) {
+      setDatasetNameError('A dataset with this name already exists. Please choose a different name.');
+      toast.error('A dataset with this name already exists');
+      return;
+    }
+
+    // Clear any previous errors
+    setDatasetNameError('');
+
+    // Set loading state and clear form immediately
+    setIsStartingCrawling(true);
+    const formDatasetName = datasetName;
+    const formWebsites = [...websites];
+    
+    // Clear form immediately
+    setDatasetName('');
+    setWebsites([{ url: '', depth: 1 }]);
+    setUrlErrors({});
+
+    try {
+      // Create dataset via API
+      const validWebsites = formWebsites.filter(w => w.url).map(w => ({
+        url: w.url,
+        depth: w.depth,
+      }));
+
+      const newDataset = await createDataset(formDatasetName, validWebsites);
+      
+      // Add to pending datasets
       setPendingDatasets([...pendingDatasets, newDataset]);
-      setDatasetName('');
-      setWebsites([{ url: '', depth: 1 }]);
-      setUrlErrors({});
+      
       toast.success(`Dataset "${newDataset.name}" created and crawling started!`);
+      
+      // Subscribe to progress updates (async)
+      if (userId) {
+        logWithTime('log', `[Subscribe] Starting progress subscription for new dataset: ${newDataset.id} (${newDataset.name})`);
+        subscribeToProgress(
+          newDataset.id,
+          (update: ProgressUpdate) => {
+            logWithTime('log', `[Progress Update] Dataset: ${newDataset.id} (${newDataset.name})`, {
+              phase: update.phase,
+              status: update.status,
+              progress: update.progress,
+              message: update.message,
+              details: update.details
+            });
+
+            setPendingDatasets(prevDatasets =>
+              prevDatasets.map(d => {
+                if (d.id === newDataset.id) {
+                  const previousStatus = d.status;
+                  const previousPhase = d.phase;
+                  
+                  // Always update dataset-level properties
+                  const updatedDataset = {
+                    ...d,
+                    progress: update.progress,
+                    status: update.status as 'pending' | 'processing' | 'completed' | 'failed',
+                    phase: update.phase || d.phase, // Keep existing phase if update doesn't have one
+                    message: update.message || d.message,
+                  };
+
+                  logWithTime('log', `[Status Change] Dataset: ${newDataset.id}`, {
+                    previousStatus,
+                    newStatus: updatedDataset.status,
+                    previousPhase,
+                    newPhase: updatedDataset.phase,
+                    progress: updatedDataset.progress,
+                    message: updatedDataset.message
+                  });
+
+                  // Update website progress if details are provided
+                  if (update.details && update.details.website_index !== undefined) {
+                    const websiteIdx = update.details.website_index;
+                    logWithTime('log', `[Website Update] Dataset: ${newDataset.id}, Website Index: ${websiteIdx}`, {
+                      website_url: update.details.website_url,
+                      website_status: update.details.website_status,
+                      progress_pct: update.details.progress_pct,
+                      phase: update.phase
+                    });
+                    
+                    updatedDataset.websites = updatedDataset.websites.map((w, idx) => {
+                      if (idx === websiteIdx) {
+                        return {
+                          ...w,
+                          status: (update.details?.website_status || w.status) as 'pending' | 'processing' | 'completed' | 'failed',
+                          progress: update.details?.progress_pct ?? w.progress ?? 0,
+                          phase: (update.phase === 'scraping' || update.phase === 'ingestion') ? update.phase : w.phase,
+                          message: update.message || w.message,
+                        };
+                      }
+                      return w;
+                    });
+                  } else {
+                    // Even if no website_index, update dataset-level phase if provided
+                    if (update.phase) {
+                      updatedDataset.phase = update.phase;
+                    }
+                  }
+
+                  // Only mark as fully completed when phase is 'complete' (not just when scraping phase completes)
+                  // This ensures we don't show "completed" when scraping is done but embedding is still pending
+                  if (updatedDataset.status === 'completed' && update.phase === 'complete') {
+                    const alreadyShown = completedNotificationsShown.current.has(newDataset.id);
+                    logWithTime('log', `[Completion] Dataset: ${newDataset.id}`, {
+                      status: 'completed',
+                      phase: update.phase,
+                      notificationAlreadyShown: alreadyShown,
+                      willShowNotification: !alreadyShown
+                    });
+
+                    // Only show notification once per dataset
+                    if (!alreadyShown) {
+                      completedNotificationsShown.current.add(newDataset.id);
+                      logWithTime('log', `[Notification] Showing completion toast for dataset: ${newDataset.id}`);
+                      setTimeout(() => {
+                        setPendingDatasets(prev => prev.filter(d => d.id !== newDataset.id));
+                        // Refresh datasets from API instead of manually adding to prevent duplicates
+                        loadDatasets(false); // Update, not initial load
+                        toast.success(`Dataset "${updatedDataset.name}" completed!`);
+                      }, 1000);
+                    } else {
+                      logWithTime('log', `[Notification] Skipping duplicate completion notification for dataset: ${newDataset.id}`);
+                      // Still remove from pending and refresh, but don't show duplicate notification
+                      setTimeout(() => {
+                        setPendingDatasets(prev => prev.filter(d => d.id !== newDataset.id));
+                        loadDatasets(false); // Update, not initial load
+                      }, 1000);
+                    }
+                  }
+
+                  // If failed, show error
+                  if (updatedDataset.status === 'failed') {
+                    logWithTime('error', `[Failure] Dataset: ${newDataset.id}`, {
+                      status: 'failed',
+                      message: update.message,
+                      error: update.details?.error
+                    });
+                    toast.error(`Dataset "${updatedDataset.name}" failed: ${update.message}`);
+                  }
+
+                  return updatedDataset;
+                }
+                return d;
+              })
+            );
+          },
+          (error) => {
+            logWithTime('error', `[Progress Stream Error] Dataset: ${newDataset.id}`, {
+              error,
+              errorMessage: error instanceof Error ? error.message : String(error)
+            });
+            toast.error('Lost connection to progress updates');
+          },
+          () => {
+            logWithTime('log', `[Progress Stream Complete] Dataset: ${newDataset.id} - Stream closed`);
+            // On complete, refresh datasets
+            loadDatasets(false); // Update, not initial load
+          },
+          userId
+        ).catch(error => {
+          logWithTime('error', `[Subscribe Error] Dataset: ${newDataset.id}`, {
+            error,
+            errorMessage: error instanceof Error ? error.message : String(error)
+          });
+          toast.error('Failed to subscribe to progress updates');
+        });
+      }
+
+      // Store cleanup function (will be cleaned up by the useEffect)
+      
+    } catch (error) {
+      logWithTime('error', 'Failed to create dataset:', error);
+      
+      // Handle duplicate name error (409 Conflict)
+      if (error instanceof Error) {
+        const errorMessage = error.message.toLowerCase();
+        if (errorMessage.includes('already exists') || errorMessage.includes('409')) {
+          setDatasetNameError('A dataset with this name already exists. Please choose a different name.');
+          // Restore form values so user can fix the name
+          setDatasetName(formDatasetName);
+          setWebsites(formWebsites);
+        }
+        toast.error(error.message);
+      } else {
+        toast.error('Failed to create dataset');
+      }
+    } finally {
+      setIsStartingCrawling(false);
     }
   };
 
-  const handleEditDataset = (dataset: Dataset) => {
+  const handleEditDataset = async (dataset: Dataset) => {
     setSelectedDataset(dataset);
     setShowEditPanel(true);
+    setIsLoadingTreeData(true);
+    
+    try {
+      // Collect URLs from all websites in the dataset
+      const allUrls = new Set<string>();
+      
+      // Add URLs from dataset websites (including pending/processing ones)
+      dataset.websites.forEach((website) => {
+        allUrls.add(website.url);
+      });
+      
+      // Try to fetch link_results.txt for each website and merge URLs
+      for (let i = 0; i < dataset.websites.length; i++) {
+        try {
+          const urls = await getLinkResults(dataset.id, i);
+          urls.forEach(url => allUrls.add(url));
+        } catch (error) {
+          // If link_results.txt doesn't exist for this website yet, that's okay
+          // It might still be processing
+          logWithTime('log', `No link results yet for website ${i} (${dataset.websites[i]?.url})`);
+        }
+      }
+      
+      if (allUrls.size > 0) {
+        // Convert URLs to tree structure
+        const urlsArray = Array.from(allUrls);
+        const tree = urlsToTree(urlsArray);
+        setTreeData(tree);
+      } else {
+        // Fallback to sample data if no URLs found
+        setTreeData(sampleTreeData);
+        toast.info('No link results found. Using sample tree structure.');
+      }
+    } catch (error) {
+      logWithTime('error', 'Failed to load link results:', error);
+      // Fallback to sample data on error
+      setTreeData(sampleTreeData);
+      toast.warning('Could not load website tree from link results. Using sample tree structure.');
+    } finally {
+      setIsLoadingTreeData(false);
+    }
+  };
+
+  const handleUseDataset = (dataset: Dataset) => {
+    // Navigate to chat page with dataset ID in query parameter
+    router.push(`/chat?datasetId=${dataset.id}`);
+  };
+
+  const handleDeleteDataset = (dataset: Dataset) => {
+    setDatasetToDelete(dataset);
+  };
+
+  const handleDeleteDatasetConfirm = async () => {
+    if (!datasetToDelete) return;
+
+    setDeletingDatasetId(datasetToDelete.id);
+
+    try {
+      await deleteDataset(datasetToDelete.id);
+      
+      // Remove from local state
+      setDatasets(prev => prev.filter(d => d.id !== datasetToDelete.id));
+      setPendingDatasets(prev => prev.filter(d => d.id !== datasetToDelete.id));
+      
+      // If the deleted dataset was selected, clear selection
+      if (selectedDataset?.id === datasetToDelete.id) {
+        setSelectedDataset(null);
+        setShowEditPanel(false);
+      }
+      
+      toast.success(`Dataset "${datasetToDelete.name}" deleted successfully`);
+      setDatasetToDelete(null);
+    } catch (error) {
+      logWithTime('error', 'Failed to delete dataset:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to delete dataset');
+    } finally {
+      setDeletingDatasetId(null);
+    }
   };
 
   const handleAddWebsiteToDataset = async () => {
+    if (!selectedDataset) {
+      toast.error('Please select a dataset first');
+      return;
+    }
+
     // Validate URL before adding
     const error = validateUrl(newWebsiteUrl);
     if (error) {
@@ -354,48 +762,70 @@ export default function ScrapePage() {
 
     if (newWebsiteUrl.trim()) {
       setIsAddingWebsite(true);
-      // Simulate async transaction
-      await new Promise(resolve => setTimeout(resolve, 1500));
       
       try {
-        const url = new URL(newWebsiteUrl.startsWith('http') ? newWebsiteUrl : `https://${newWebsiteUrl}`);
-        const basePath = `${url.hostname}${url.pathname}`;
+        // Normalize URL
+        const normalizedUrl = newWebsiteUrl.startsWith('http') ? newWebsiteUrl : `https://${newWebsiteUrl}`;
         
-        // Add to tree data as a new root node or merge with existing
-        setTreeData(prevTree => {
-          const newTree = JSON.parse(JSON.stringify(prevTree));
-          const pathSegments = basePath.split('/').filter(Boolean);
-          let currentLevel = newTree;
-          let currentPath = '';
-          
-          pathSegments.forEach((segment, index) => {
-            currentPath = currentPath ? `${currentPath}/${segment}` : segment;
-            let existingNode = currentLevel.find((n: TreeNode) => n.name === segment);
-            
-            if (!existingNode) {
-              existingNode = {
-                id: currentPath,
-                name: segment,
-                children: [],
-                summary: index === pathSegments.length - 1 ? `Crawl depth: ${newWebsiteDepth}` : undefined
-              };
-              currentLevel.push(existingNode);
-            }
-            
-            currentLevel = existingNode.children;
-          });
-          
-          return newTree;
+        // Call API to add website to dataset
+        const updatedDataset = await addWebsiteToDataset(
+          selectedDataset.id,
+          normalizedUrl,
+          newWebsiteDepth
+        );
+        
+        // Update selected dataset with the new website
+        setSelectedDataset(updatedDataset);
+        
+        // Update datasets list
+        setDatasets(prev => prev.map(d => d.id === updatedDataset.id ? updatedDataset : d));
+        setPendingDatasets(prev => {
+          const exists = prev.find(d => d.id === updatedDataset.id);
+          if (exists) {
+            return prev.map(d => d.id === updatedDataset.id ? updatedDataset : d);
+          }
+          return prev;
         });
+        
+        // Rebuild tree from all URLs in the updated dataset
+        const allUrls = new Set<string>();
+        updatedDataset.websites.forEach((website) => {
+          allUrls.add(website.url);
+        });
+        
+        // Try to fetch link_results.txt for each website and merge URLs
+        for (let i = 0; i < updatedDataset.websites.length; i++) {
+          try {
+            const urls = await getLinkResults(updatedDataset.id, i);
+            urls.forEach(url => allUrls.add(url));
+          } catch (error) {
+            // If link_results.txt doesn't exist for this website yet, that's okay
+            logWithTime('log', `No link results yet for website ${i}`);
+          }
+        }
+        
+        if (allUrls.size > 0) {
+          const urlsArray = Array.from(allUrls);
+          const tree = urlsToTree(urlsArray);
+          setTreeData(tree);
+        }
         
         setNewWebsiteUrl('');
         setNewWebsiteDepth(1);
         setNewWebsiteUrlError('');
-        toast.success('Website added successfully!');
+        toast.success('Website added successfully! Processing will begin shortly.');
       } catch (error) {
-        console.error('Invalid URL:', error);
-        setNewWebsiteUrlError('Failed to add URL. Please check the format.');
-        toast.error('Failed to add website');
+        let errorMessage = 'Failed to add website';
+        if (error instanceof Error) {
+          errorMessage = error.message;
+        } else if (typeof error === 'string') {
+          errorMessage = error;
+        } else if (error && typeof error === 'object' && 'message' in error) {
+          errorMessage = String(error.message);
+        }
+        logWithTime('error', 'Failed to add website:', { error, errorMessage });
+        setNewWebsiteUrlError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsAddingWebsite(false);
       }
@@ -403,6 +833,11 @@ export default function ScrapePage() {
   };
 
   const handleAddIndividualUrlToDataset = async () => {
+    if (!selectedDataset) {
+      toast.error('Please select a dataset first');
+      return;
+    }
+
     // Validate URL before adding
     const error = validateUrl(newIndividualUrl);
     if (error) {
@@ -412,66 +847,209 @@ export default function ScrapePage() {
 
     if (newIndividualUrl.trim()) {
       setIsAddingUrl(true);
-      // Simulate async transaction
-      await new Promise(resolve => setTimeout(resolve, 1500));
       
       try {
-        const url = new URL(newIndividualUrl.startsWith('http') ? newIndividualUrl : `https://${newIndividualUrl}`);
-        const fullPath = `${url.hostname}${url.pathname}`;
+        // Normalize URL
+        const normalizedUrl = newIndividualUrl.startsWith('http') ? newIndividualUrl : `https://${newIndividualUrl}`;
         
-        // Add to tree data
-        setTreeData(prevTree => {
-          const newTree = JSON.parse(JSON.stringify(prevTree));
-          const pathSegments = fullPath.split('/').filter(Boolean);
-          let currentLevel = newTree;
-          let currentPath = '';
-          
-          pathSegments.forEach((segment, index) => {
-            currentPath = currentPath ? `${currentPath}/${segment}` : segment;
-            let existingNode = currentLevel.find((n: TreeNode) => n.name === segment);
-            
-            if (!existingNode) {
-              existingNode = {
-                id: currentPath,
-                name: segment,
-                children: [],
-                summary: index === pathSegments.length - 1 ? 'Individual URL' : undefined
-              };
-              currentLevel.push(existingNode);
-            }
-            
-            currentLevel = existingNode.children;
-          });
-          
-          return newTree;
+        // Call API to add single link (depth=0 means single link)
+        const updatedDataset = await addWebsiteToDataset(
+          selectedDataset.id,
+          normalizedUrl,
+          0  // depth=0 for single link
+        );
+        
+        // Update selected dataset with the new website
+        setSelectedDataset(updatedDataset);
+        
+        // Update datasets list
+        setDatasets(prev => prev.map(d => d.id === updatedDataset.id ? updatedDataset : d));
+        setPendingDatasets(prev => {
+          const exists = prev.find(d => d.id === updatedDataset.id);
+          if (exists) {
+            return prev.map(d => d.id === updatedDataset.id ? updatedDataset : d);
+          }
+          return prev;
         });
+        
+        // Rebuild tree from all URLs in the updated dataset
+        const allUrls = new Set<string>();
+        updatedDataset.websites.forEach((website) => {
+          allUrls.add(website.url);
+        });
+        
+        // Try to fetch link_results.txt for each website and merge URLs
+        for (let i = 0; i < updatedDataset.websites.length; i++) {
+          try {
+            const urls = await getLinkResults(updatedDataset.id, i);
+            urls.forEach(url => allUrls.add(url));
+          } catch (error) {
+            // If link_results.txt doesn't exist for this website yet, that's okay
+            logWithTime('log', `No link results yet for website ${i}`);
+          }
+        }
+        
+        if (allUrls.size > 0) {
+          const urlsArray = Array.from(allUrls);
+          const tree = urlsToTree(urlsArray);
+          setTreeData(tree);
+        }
         
         setNewIndividualUrl('');
         setNewIndividualUrlError('');
-        toast.success('Individual URL added successfully!');
+        toast.success('Individual URL added successfully! Processing will begin shortly.');
       } catch (error) {
-        console.error('Invalid URL:', error);
-        setNewIndividualUrlError('Failed to add URL. Please check the format.');
-        toast.error('Failed to add URL');
+        let errorMessage = 'Failed to add URL';
+        if (error instanceof Error) {
+          errorMessage = error.message;
+        } else if (typeof error === 'string') {
+          errorMessage = error;
+        } else if (error && typeof error === 'object' && 'message' in error) {
+          errorMessage = String(error.message);
+        }
+        logWithTime('error', 'Failed to add URL:', { error, errorMessage });
+        setNewIndividualUrlError(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsAddingUrl(false);
       }
     }
   };
 
-  const handleRemoveNode = useCallback((nodeId: string) => {
-    setTreeData(prevTree => {
-      const filterNodes = (nodes: TreeNode[]): TreeNode[] => {
-        return nodes
-          .filter(node => node.id !== nodeId)
-          .map(node => ({
-            ...node,
-            children: node.children ? filterNodes(node.children) : [],
-          }));
-      };
-      return filterNodes(prevTree);
-    });
+  // Helper function to find a node by ID in the tree
+  const findNodeById = useCallback((nodes: TreeNode[], nodeId: string): TreeNode | null => {
+    for (const node of nodes) {
+      if (node.id === nodeId) {
+        return node;
+      }
+      if (node.children && node.children.length > 0) {
+        const found = findNodeById(node.children, nodeId);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    return null;
   }, []);
+
+  // Helper function to collect all URLs from a node and its children
+  const collectUrlsFromNode = useCallback((node: TreeNode): string[] => {
+    const urls: string[] = [];
+    if (node.summary) {
+      // This is a page with a URL
+      urls.push(node.summary);
+    }
+    if (node.children && node.children.length > 0) {
+      // This is a folder, collect URLs from all children
+      for (const child of node.children) {
+        urls.push(...collectUrlsFromNode(child));
+      }
+    }
+    return urls;
+  }, []);
+
+  // Helper function to construct URL prefix from node ID
+  const constructUrlPrefix = useCallback((nodeId: string, allUrls: string[]): string | null => {
+    // Try to find a URL that matches this node path
+    // Node ID is like "hostname/path/segment"
+    const pathParts = nodeId.split('/');
+    if (pathParts.length < 1) return null;
+
+    // Find a URL that contains this path
+    for (const url of allUrls) {
+      try {
+        const urlObj = new URL(url);
+        const urlPath = `${urlObj.hostname}${urlObj.pathname}`;
+        if (urlPath.startsWith(nodeId) || urlPath.includes(nodeId)) {
+          // Extract the prefix from this URL
+          const pathIndex = url.indexOf(nodeId);
+          if (pathIndex !== -1) {
+            // Get the scheme and domain
+            const prefix = url.substring(0, pathIndex + nodeId.length);
+            // Ensure it ends with / for prefix matching
+            return prefix.endsWith('/') ? prefix : prefix + '/';
+          }
+        }
+      } catch (e) {
+        // Skip invalid URLs
+        continue;
+      }
+    }
+    return null;
+  }, []);
+
+  const handleRemoveNode = useCallback(async (nodeId: string) => {
+    if (!selectedDataset) {
+      toast.error('No dataset selected');
+      return;
+    }
+
+    // Find the node in the current tree
+    const node = findNodeById(treeData, nodeId);
+    if (!node) {
+      toast.error('Node not found');
+      return;
+    }
+
+    try {
+      // Determine if it's a page (has summary/URL) or folder (has children)
+      const isPage = !!node.summary && (!node.children || node.children.length === 0);
+      const isFolder = node.children && node.children.length > 0;
+
+      if (isPage && node.summary) {
+        // Delete a single page
+        const result = await deletePage(selectedDataset.id, 0, node.summary);
+        toast.success(`Deleted page from vector database (${result.deleted_count} document(s))`);
+      } else if (isFolder) {
+        // For folders, we need to delete all pages under this folder
+        // Get all URLs from the dataset to construct the URL prefix
+        const allUrls = await getLinkResults(selectedDataset.id, 0);
+        const urlPrefix = constructUrlPrefix(nodeId, allUrls);
+        
+        if (urlPrefix) {
+          const result = await deleteFolder(selectedDataset.id, 0, urlPrefix);
+          toast.success(`Deleted folder from vector database (${result.deleted_count} document(s))`);
+        } else {
+          // Fallback: delete individual URLs from children
+          const urlsToDelete = collectUrlsFromNode(node);
+          if (urlsToDelete.length > 0) {
+            let deletedCount = 0;
+            for (const url of urlsToDelete) {
+              try {
+                const result = await deletePage(selectedDataset.id, 0, url);
+                deletedCount += result.deleted_count;
+              } catch (error) {
+                console.error(`Error deleting URL ${url}:`, error);
+              }
+            }
+            toast.success(`Deleted folder from vector database (${deletedCount} document(s))`);
+          } else {
+            toast.warning('No URLs found to delete for this folder');
+            return;
+          }
+        }
+      } else {
+        toast.warning('Cannot determine node type');
+        return;
+      }
+
+      // Remove from tree only after successful deletion
+      setTreeData(prevTree => {
+        const filterNodes = (nodes: TreeNode[]): TreeNode[] => {
+          return nodes
+            .filter(node => node.id !== nodeId)
+            .map(node => ({
+              ...node,
+              children: node.children ? filterNodes(node.children) : [],
+            }));
+        };
+        return filterNodes(prevTree);
+      });
+    } catch (error) {
+      console.error('Error deleting node:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to delete from vector database');
+    }
+  }, [selectedDataset, treeData, findNodeById, collectUrlsFromNode, constructUrlPrefix]);
 
   return (
     <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-1 lg:p-3 h-[calc(100vh-4rem)]">
@@ -495,8 +1073,20 @@ export default function ScrapePage() {
                     id="dataset-name"
                     placeholder="e.g., Product Catalog"
                     value={datasetName}
-                    onChange={(e) => setDatasetName(e.target.value)}
+                    onChange={(e) => {
+                      setDatasetName(e.target.value);
+                      // Clear error when user starts typing
+                      if (datasetNameError) {
+                        setDatasetNameError('');
+                      }
+                    }}
+                    className={cn(
+                      datasetNameError && "border-red-500 focus-visible:ring-red-500"
+                    )}
                   />
+                  {datasetNameError && (
+                    <p className="text-xs text-red-500">{datasetNameError}</p>
+                  )}
                 </div>
 
                 <Separator />
@@ -565,13 +1155,24 @@ export default function ScrapePage() {
                   className="w-full"
                   onClick={handleStartCrawling}
                   disabled={
+                    isStartingCrawling ||
                     !datasetName || 
                     !websites.some(w => w.url) ||
-                    Object.values(urlErrors).some(error => error !== '')
+                    Object.values(urlErrors).some(error => error !== '') ||
+                    !!datasetNameError
                   }
                 >
-                  <Play className="h-4 w-4 mr-2" />
-                  Start Crawling
+                  {isStartingCrawling ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Starting...
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-4 w-4 mr-2" />
+                      Start Crawling
+                    </>
+                  )}
                 </Button>
               </CardContent>
             </Card>
@@ -586,7 +1187,12 @@ export default function ScrapePage() {
                 <CardDescription>Current crawling progress</CardDescription>
               </CardHeader>
               <CardContent>
-                  {pendingDatasets.length === 0 ? (
+                  {isInitialLoad ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                      <span className="ml-2 text-sm text-muted-foreground">Loading datasets...</span>
+                    </div>
+                  ) : pendingDatasets.length === 0 ? (
                     <Empty>
                       <EmptyHeader>
                         <EmptyMedia variant="icon">
@@ -625,17 +1231,47 @@ export default function ScrapePage() {
                                     />
                                     <p className="font-medium text-sm">{dataset.name}</p>
                                   </div>
-                                  <Badge variant={dataset.status === 'processing' ? 'default' : 'secondary'} className="capitalize">
-                                    {dataset.status === 'processing' && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
-                                    {dataset.status}
-                                  </Badge>
+                                  <div className="flex items-center gap-2">
+                                    {dataset.phase && dataset.status === 'processing' && (
+                                      <Badge 
+                                        variant={dataset.phase === 'ingestion' ? 'default' : 'secondary'} 
+                                        className="text-xs"
+                                      >
+                                        {dataset.phase === 'ingestion' ? (
+                                          <>
+                                            <Brain className="h-3 w-3 mr-1" />
+                                            Embedding
+                                          </>
+                                        ) : dataset.phase === 'scraping' ? (
+                                          <>
+                                            <Globe className="h-3 w-3 mr-1" />
+                                            Scraping
+                                          </>
+                                        ) : (
+                                          dataset.phase
+                                        )}
+                                      </Badge>
+                                    )}
+                                    <Badge variant={dataset.status === 'processing' ? 'default' : 'secondary'} className="capitalize">
+                                      {dataset.status === 'processing' && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
+                                      {dataset.status}
+                                    </Badge>
+                                  </div>
                                 </div>
                                 <Progress value={dataset.progress} className="h-2" />
                                 <div className="flex items-center justify-between">
-                                  <p className="text-xs text-muted-foreground">
-                                    {Math.round(dataset.progress)}% complete
-                                  </p>
-                                  <p className="text-xs text-muted-foreground">
+                                  <div className="flex-1 min-w-0">
+                                    {dataset.message && dataset.status === 'processing' ? (
+                                      <p className="text-xs text-muted-foreground truncate" title={dataset.message}>
+                                        {dataset.message}
+                                      </p>
+                                    ) : (
+                                      <p className="text-xs text-muted-foreground">
+                                        {Math.round(dataset.progress)}% complete
+                                      </p>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-muted-foreground shrink-0 ml-2">
                                     {dataset.websites.filter(w => w.status === 'completed').length}/{dataset.websites.length} sites
                                   </p>
                                 </div>
@@ -656,30 +1292,50 @@ export default function ScrapePage() {
                                           </div>
                                           <p className="text-xs text-muted-foreground">Depth: {website.depth}</p>
                                         </div>
-                                        <Badge 
-                                          variant={
-                                            website.status === 'completed' ? 'default' : 
-                                            website.status === 'processing' ? 'secondary' : 
-                                            'outline'
-                                          }
-                                          className="shrink-0 text-xs"
-                                        >
-                                          {website.status === 'completed' && <Check className="h-3 w-3 mr-1" />}
-                                          {website.status === 'processing' && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
-                                          {website.status === 'pending' && <Clock className="h-3 w-3 mr-1" />}
-                                          {website.status}
-                                        </Badge>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                          {website.phase && website.status === 'processing' && (
+                                            <Badge 
+                                              variant={website.phase === 'ingestion' ? 'default' : 'secondary'} 
+                                              className="text-xs"
+                                            >
+                                              {website.phase === 'ingestion' ? (
+                                                <>
+                                                  <Brain className="h-3 w-3 mr-1" />
+                                                  Embedding
+                                                </>
+                                              ) : (
+                                                <>
+                                                  <Globe className="h-3 w-3 mr-1" />
+                                                  Scraping
+                                                </>
+                                              )}
+                                            </Badge>
+                                          )}
+                                          <Badge 
+                                            variant={
+                                              website.status === 'completed' ? 'default' : 
+                                              website.status === 'processing' ? 'secondary' : 
+                                              'outline'
+                                            }
+                                            className="text-xs"
+                                          >
+                                            {website.status === 'completed' && <Check className="h-3 w-3 mr-1" />}
+                                            {website.status === 'processing' && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
+                                            {website.status === 'pending' && <Clock className="h-3 w-3 mr-1" />}
+                                            {website.status}
+                                          </Badge>
+                                        </div>
                                       </div>
                                       
                                       {website.status !== 'pending' && (
                                         <>
                                           <Progress value={website.progress || 0} className="h-1.5" />
                                           <div className="flex items-center justify-between text-xs">
-                                            <span className="text-muted-foreground">
-                                              {Math.round(website.progress || 0)}%
+                                            <span className="text-muted-foreground flex-1 min-w-0 truncate" title={website.message}>
+                                              {website.message || `${Math.round(website.progress || 0)}%`}
                                             </span>
                                             {website.pagesScraped !== undefined && website.totalPages !== undefined && (
-                                              <span className="text-muted-foreground">
+                                              <span className="text-muted-foreground shrink-0 ml-2">
                                                 {website.pagesScraped}/{website.totalPages || '?'} pages
                                               </span>
                                             )}
@@ -722,14 +1378,47 @@ export default function ScrapePage() {
               <CardContent className="flex-1 min-h-0 overflow-hidden p-0">
                 <ScrollArea className="h-full">
                   <div className="px-6 space-y-3">
-                    {datasets.map((dataset) => (
-                      <Card key={dataset.id} className="overflow-hidden">
+                    {isInitialLoad ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        <span className="ml-2 text-sm text-muted-foreground">Loading datasets...</span>
+                      </div>
+                    ) : datasets.length === 0 ? (
+                      <Empty>
+                        <EmptyHeader>
+                          <EmptyMedia variant="icon">
+                            <Brain />
+                          </EmptyMedia>
+                          <EmptyTitle>No datasets available</EmptyTitle>
+                          <EmptyDescription>
+                            Create a dataset to get started
+                          </EmptyDescription>
+                        </EmptyHeader>
+                      </Empty>
+                    ) : (
+                      datasets.map((dataset) => {
+                        const isDeleting = deletingDatasetId === dataset.id;
+                        const isDialogOpen = datasetToDelete?.id === dataset.id;
+                        return (
+                      <Card key={dataset.id} className={cn("overflow-hidden relative", isDeleting && "opacity-50 pointer-events-none")}>
+                        {isDeleting && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10 rounded-lg">
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <span>Deleting...</span>
+                            </div>
+                          </div>
+                        )}
                         <CardContent className="p-4">
                           <div className="space-y-3">
                             <div>
                               <h3 className="font-semibold text-base">{dataset.name}</h3>
                               <p className="text-xs text-muted-foreground mt-1">
-                                Created: {dataset.createdAt}
+                                Created: {new Date(dataset.createdAt).toLocaleString('en-US', {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
                               </p>
                             </div>
                             
@@ -747,6 +1436,8 @@ export default function ScrapePage() {
                                 size="sm" 
                                 className="flex-1"
                                 variant="default"
+                                disabled={isDeleting || isDialogOpen}
+                                onClick={() => handleUseDataset(dataset)}
                               >
                                 Use Dataset
                               </Button>
@@ -754,15 +1445,31 @@ export default function ScrapePage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleEditDataset(dataset)}
+                                disabled={isDeleting || isDialogOpen}
                               >
                                 <Pencil className="h-3 w-3 mr-1" />
                                 Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDeleteDataset(dataset)}
+                                disabled={isDeleting || isDialogOpen}
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                              >
+                                {isDeleting ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Trash2 className="h-3 w-3" />
+                                )}
                               </Button>
                             </div>
                           </div>
                         </CardContent>
                       </Card>
-                    ))}
+                      );
+                      })
+                    )}
                   </div>
                 </ScrollArea>
               </CardContent>
@@ -782,7 +1489,15 @@ export default function ScrapePage() {
                 {showEditPanel && selectedDataset ? (
                   <ScrollArea className="h-full">
                     <div className="px-6 space-y-4">
+                      {/* Loading indicator */}
+                      {isLoadingTreeData && (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          <span className="ml-2 text-sm text-muted-foreground">Loading website tree...</span>
+                        </div>
+                      )}
                       {/* Current Dataset Tree - Moved to Top */}
+                      {!isLoadingTreeData && (
                       <div className="space-y-2">
                         {treeData.length > 0 && (
                           <div className="flex gap-2 justify-end">
@@ -831,6 +1546,7 @@ export default function ScrapePage() {
                           )}
                         </div>
                       </div>
+                      )}
 
                       <Separator />
 
@@ -1024,6 +1740,35 @@ export default function ScrapePage() {
           </div>
         </div>
       </div>
+
+      {/* Delete Dataset Confirmation Dialog */}
+      <AlertDialog open={datasetToDelete !== null} onOpenChange={(open) => !open && !deletingDatasetId && setDatasetToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the dataset <span className="font-semibold text-destructive">{datasetToDelete?.name}</span> and all its children. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingDatasetId !== null}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteDatasetConfirm} 
+              disabled={deletingDatasetId !== null}
+              className="bg-destructive hover:bg-destructive/90 disabled:opacity-50"
+            >
+              {deletingDatasetId ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

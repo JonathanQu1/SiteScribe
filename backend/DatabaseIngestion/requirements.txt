@@ -1,0 +1,3 @@
+# ChromaDB for vector storage
+chromadb
+google-generativeai

@@ -1,0 +1,140 @@
+{
+  "timestamp": "2025-11-14T12:49:41.090584",
+  "user_id": "bHixKJIDBtqAQx1vOdrxQXDXSesZULpc",
+  "session_id": "929af677-b091-4c93-ab10-c5de19525ed7",
+  "question": "Who is wencen wu>",
+  "dataset_ids": [
+    "b527b5ff-91b4-4440-a9c9-20fd554e16e9"
+  ],
+  "retrieved_documents": [
+    {
+      "index": 0,
+      "document": "# Wencen Wu\n\nAssociate Professor\n\n**MS AI Academic Program Coordinator**\n\nENG269\n\nDr. Wencen Wu is an Associate Professor in the Computer Engineering Department at\nSan Jose State University. Prior to joining SJSU in 2018, she was an Assistant Professor\nin the Electrical, Computer & Systems Engineering Department of Rensselaer Polytechnic\nInstitute. She received her Ph.D. and M.S. from the School of Electrical and Computer\nEngineering at the Georgia Institute of Technology, and the dual-M.S. and B.S. from\nShanghai Jiao Tong University. Her research focuses on the integration of robotics,\nmachine learning, estimation theory, and control theory within the context of cyber-physical\nsystems. She is particularly interested in the application of these disciplines to\nthe development and enhancement of autonomous intelligent systems.\n\nPersonal website: https://sites.google.com/sjsu.edu/wencen/",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/wencen-wu.php",
+        "content_length": "897",
+        "title": "Wencen Wu | Computer Engineering",
+        "summary": "",
+        "date": "2025-11-14T00:44:36.505024",
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_wencen-wu.php.md",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.46274020671844485
+    },
+    {
+      "index": 1,
+      "document": "Computer Engineering\n\nMultiple tenure track faculty positions\n\nCareer Opportunities\n\nFaculty Directory\n\nLecturer Directory\n\nAdvisor Directory\n\nStaff Directory\n\nOffice Hours",
+      "metadata": {
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty.md",
+        "summary": "",
+        "content_length": "172",
+        "date": "2025-11-14T00:44:38.242780",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/",
+        "title": "Faculty and Staff | Computer Engineering",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.550642192363739
+    },
+    {
+      "index": 2,
+      "document": "# Faculty Directory\n\n\n| Faculty | Contact Information |\n|---|---|\n|\nMahima Agumbe Suresh mahima.agumbesuresh@sjsu.edu |\n|\n|\nMagdalini Eirinaki magdalini.eirinaki@sjsu.edu |\n|\n|\nRod Fatoohi |\n|\n|\nBernardo Flores bernardo.flores@sjsu.edu |\n|\n|\nJerry Gao jerry.gao@sjsu.edu |\n|\n|\nGheorghi Guzun gheorghi.guzun@sjsu.edu |\n|\n|\nJorjeta Jetcheva chair-computer-engineering@sjsu.edu |\n|\n|\nRafael Kaliski rafael.kaliski@sjsu.edu |\n|\n|\nJun Liu junliu@sjsu.edu |\n|\n|\nKaikai Liu kaikai.liu@sjsu.edu |\n|\n|\nYounghee Park |\n|\n|\nBen Reed ben.reed@sjsu.edu |\n|\n|\nCarlos Rojas carlos.rojas@sjsu.edu |\n|\n|\nHaonan Wang haonan.wang@sjsu.edu |\n|\n|\nWencen Wu wencen.wu@sjsu.edu |",
+      "metadata": {
+        "summary": "",
+        "date": "2025-11-14T00:44:36.500769",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/index.php",
+        "title": "Faculty Directory | Computer Engineering",
+        "content_length": "656",
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_index.php.md",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.566150426864624
+    },
+    {
+      "index": 3,
+      "document": "# Staff\n\n\n|\nZhenyu James Wu Systems Analyst (408) 924 - 3897 |\n|||\n|\nAgnes Borja Administrative Analyst |\n|||\n|\nSwaraj Kulkarni Admin & Data Analyst swaraj.kulkarni@sjsu.edu |\n|||\n|\nSarang Zawar Student Assistant |\n|||\n|\nRoshan Jijo Student Assistant |\n|||\n|\nErica Rios Hernandez Student Assistant |",
+      "metadata": {
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty_staff_index.php.md",
+        "summary": "",
+        "title": "Staff | Computer Engineering",
+        "date": "2025-11-14T00:44:36.505024",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/staff/index.php",
+        "content_length": "299",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.5796518325805664
+    },
+    {
+      "index": 4,
+      "document": "# Gheorghi Guzun\n\nAssociate Professor\n\nENG 283E\n\n**Research Interests:**Data management algorithms and systems that accelerate big data analytics through scalable indexing; Data compression; Machine learning algorithms.",
+      "metadata": {
+        "title": "Gheorghi Guzun | Computer Engineering",
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_gheorghi-guzun.php.md",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/gheorghi-guzun.php",
+        "summary": "",
+        "content_length": "219",
+        "date": "2025-11-14T00:44:36.700782",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.5891181826591492
+    }
+  ],
+  "filtered_documents": [
+    {
+      "index": 0,
+      "document": "# Wencen Wu\n\nAssociate Professor\n\n**MS AI Academic Program Coordinator**\n\nENG269\n\nDr. Wencen Wu is an Associate Professor in the Computer Engineering Department at\nSan Jose State University. Prior to joining SJSU in 2018, she was an Assistant Professor\nin the Electrical, Computer & Systems Engineering Department of Rensselaer Polytechnic\nInstitute. She received her Ph.D. and M.S. from the School of Electrical and Computer\nEngineering at the Georgia Institute of Technology, and the dual-M.S. and B.S. from\nShanghai Jiao Tong University. Her research focuses on the integration of robotics,\nmachine learning, estimation theory, and control theory within the context of cyber-physical\nsystems. She is particularly interested in the application of these disciplines to\nthe development and enhancement of autonomous intelligent systems.\n\nPersonal website: https://sites.google.com/sjsu.edu/wencen/",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/wencen-wu.php",
+        "content_length": "897",
+        "title": "Wencen Wu | Computer Engineering",
+        "summary": "",
+        "date": "2025-11-14T00:44:36.505024",
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_wencen-wu.php.md",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.46274020671844485
+    },
+    {
+      "index": 1,
+      "document": "Computer Engineering\n\nMultiple tenure track faculty positions\n\nCareer Opportunities\n\nFaculty Directory\n\nLecturer Directory\n\nAdvisor Directory\n\nStaff Directory\n\nOffice Hours",
+      "metadata": {
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty.md",
+        "summary": "",
+        "content_length": "172",
+        "date": "2025-11-14T00:44:38.242780",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/",
+        "title": "Faculty and Staff | Computer Engineering",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.550642192363739
+    },
+    {
+      "index": 2,
+      "document": "# Faculty Directory\n\n\n| Faculty | Contact Information |\n|---|---|\n|\nMahima Agumbe Suresh mahima.agumbesuresh@sjsu.edu |\n|\n|\nMagdalini Eirinaki magdalini.eirinaki@sjsu.edu |\n|\n|\nRod Fatoohi |\n|\n|\nBernardo Flores bernardo.flores@sjsu.edu |\n|\n|\nJerry Gao jerry.gao@sjsu.edu |\n|\n|\nGheorghi Guzun gheorghi.guzun@sjsu.edu |\n|\n|\nJorjeta Jetcheva chair-computer-engineering@sjsu.edu |\n|\n|\nRafael Kaliski rafael.kaliski@sjsu.edu |\n|\n|\nJun Liu junliu@sjsu.edu |\n|\n|\nKaikai Liu kaikai.liu@sjsu.edu |\n|\n|\nYounghee Park |\n|\n|\nBen Reed ben.reed@sjsu.edu |\n|\n|\nCarlos Rojas carlos.rojas@sjsu.edu |\n|\n|\nHaonan Wang haonan.wang@sjsu.edu |\n|\n|\nWencen Wu wencen.wu@sjsu.edu |",
+      "metadata": {
+        "summary": "",
+        "date": "2025-11-14T00:44:36.500769",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/index.php",
+        "title": "Faculty Directory | Computer Engineering",
+        "content_length": "656",
+        "file_path": "/home/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/b527b5ff-91b4-4440-a9c9-20fd554e16e9/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_index.php.md",
+        "_dataset_id": "b527b5ff-91b4-4440-a9c9-20fd554e16e9",
+        "_website_idx": 0
+      },
+      "distance": 0.566150426864624
+    }
+  ],
+  "llm_prompt": {
+    "system": "You are a helpful assistant that answers questions based on the provided context from a knowledge base.\n            \nUse only the information provided in the context to answer questions. If the context doesn't contain enough information to answer the question, say so clearly.\n\nIMPORTANT: When referencing information from sources in your answer, you MUST use inline citations with the format [N] where N is the source number (e.g., [1], [2], [3]). \n- If you reference information from a single source, use [N] after that information.\n- If you reference information that comes from multiple sources, use [N, M] (comma-separated within the same brackets) to indicate all relevant sources. For example: [1, 2] or [1, 2, 3].\n- Always use square brackets with numbers as the delimiter for citations. Use commas to separate multiple source numbers within the same brackets.\n- Place citations immediately after the information you're referencing.\n- Ensure that the citations are always correect and match the referenced sources\n\nBe as detailed as possible, use markdown formatting to make the answer more readable.",
+    "human": "Context from knowledge base:\n[Source 1: Wencen Wu | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/tenure-line/wencen-wu.php)]\n# Wencen Wu\n\nAssociate Professor\n\n**MS AI Academic Program Coordinator**\n\nENG269\n\nDr. Wencen Wu is an Associate Professor in the Computer Engineering Department at\nSan Jose State University. Prior to joining SJSU in 2018, she was an Assistant Professor\nin the Electrical, Computer & Systems Engineering Department of Rensselaer Polytechnic\nInstitute. She received her Ph.D. and M.S. from the School of Electrical and Computer\nEngineering at the Georgia Institute of Technology, and the dual-M.S. and B.S. from\nShanghai Jiao Tong University. Her research focuses on the integration of robotics,\nmachine learning, estimation theory, and control theory within the context of cyber-physical\nsystems. She is particularly interested in the application of these disciplines to\nthe development and enhancement of autonomous intelligent systems.\n\nPersonal website: https://sites.google.com/sjsu.edu/wencen/\n\n---\n\n[Source 2: Faculty and Staff | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/)]\nComputer Engineering\n\nMultiple tenure track faculty positions\n\nCareer Opportunities\n\nFaculty Directory\n\nLecturer Directory\n\nAdvisor Directory\n\nStaff Directory\n\nOffice Hours\n\n---\n\n[Source 3: Faculty Directory | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/tenure-line/index.php)]\n# Faculty Directory\n\n\n| Faculty | Contact Information |\n|---|---|\n|\nMahima Agumbe Suresh mahima.agumbesuresh@sjsu.edu |\n|\n|\nMagdalini Eirinaki magdalini.eirinaki@sjsu.edu |\n|\n|\nRod Fatoohi |\n|\n|\nBernardo Flores bernardo.flores@sjsu.edu |\n|\n|\nJerry Gao jerry.gao@sjsu.edu |\n|\n|\nGheorghi Guzun gheorghi.guzun@sjsu.edu |\n|\n|\nJorjeta Jetcheva chair-computer-engineering@sjsu.edu |\n|\n|\nRafael Kaliski rafael.kaliski@sjsu.edu |\n|\n|\nJun Liu junliu@sjsu.edu |\n|\n|\nKaikai Liu kaikai.liu@sjsu.edu |\n|\n|\nYounghee Park |\n|\n|\nBen Reed ben.reed@sjsu.edu |\n|\n|\nCarlos Rojas carlos.rojas@sjsu.edu |\n|\n|\nHaonan Wang haonan.wang@sjsu.edu |\n|\n|\nWencen Wu wencen.wu@sjsu.edu |\n\nQuestion: Who is wencen wu>\n\nAnswer:"
+  },
+  "llm_response": "Wencen Wu is an Associate Professor in the Computer Engineering Department at San Jose State University (SJSU) [1]. She also serves as the MS AI Academic Program Coordinator [1].\n\nPrior to joining SJSU in 2018, she was an Assistant Professor in the Electrical, Computer & Systems Engineering Department of Rensselaer Polytechnic Institute [1]. Her educational background includes a Ph.D. and M.S. from the School of Electrical and Computer Engineering at the Georgia Institute of Technology, and dual-M.S. and B.S. degrees from Shanghai Jiao Tong University [1].\n\nHer research interests involve the integration of robotics, machine learning, estimation theory, and control theory within the context of cyber-physical systems, with a specific focus on applying these disciplines to the development and enhancement of autonomous intelligent systems [1]. Her contact email is wencen.wu@sjsu.edu, and her office is ENG269 [1].",
+  "tavily_used": false,
+  "tavily_sources": []
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { GoogleSignIn } from "@/components/google-sign-in"
@@ -10,6 +11,13 @@ import { Loader2 } from "lucide-react"
 export default function Home() {
   const router = useRouter()
   const { data: session, isPending } = useSession()
+
+  // Redirect to chat page when authenticated (using useEffect to avoid render-time navigation)
+  useEffect(() => {
+    if (session) {
+      router.replace("/chat")
+    }
+  }, [session, router])
 
   if (isPending) {
     return (
@@ -28,9 +36,8 @@ export default function Home() {
     )
   }
 
-  // If authenticated, redirect to chat page
+  // If authenticated, show loading state while redirecting
   if (session) {
-    router.replace("/chat")
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
