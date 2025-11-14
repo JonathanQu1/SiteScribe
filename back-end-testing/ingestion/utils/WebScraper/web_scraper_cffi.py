@@ -210,11 +210,14 @@ class WebScraper:
         return relative.rstrip('/')
 
     def get_path_parts(self, url: str) -> List[str]:
-        """Get the path parts of a URL relative to root URL."""
-        relative_path = self.get_relative_path(url)
-        if not relative_path:
+        """Get the path parts of a URL for tree visualization."""
+        url_parsed = urlparse(url)
+        path = url_parsed.path.rstrip('/')
+        if not path:
             return []
-        return relative_path.split('/')
+        # Remove leading slash and split
+        path_parts = [p for p in path.split('/') if p]
+        return path_parts
 
     def write_tree(self):
         """Write tree structure to file in a format similar to the Unix tree command."""
@@ -225,9 +228,9 @@ class WebScraper:
                 root_domain = f"{root_parsed.scheme}://{root_parsed.netloc}"
                 f.write(f"{root_domain}\n")
                 
-                # Build a file-tree structure
+                # Build a file-tree structure from all visited URLs
                 file_tree = {}
-                for url in self.url_tree:
+                for url in self.visited_urls:
                     path_parts = self.get_path_parts(url)
                     current = file_tree
                     for part in path_parts:

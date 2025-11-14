@@ -1,0 +1,55 @@
+https://www.sjsu.edu
+└── cmpe
+    └── faculty
+        ├── faculty-emeriti
+        │   ├── ahmet-bindal.php
+        │   ├── donald-hung.php
+        │   ├── haluk-ozemek.php
+        │   ├── harry-li.php
+        │   ├── index.php
+        │   ├── ron-mak.php
+        │   ├── sigurd-meldal.php
+        │   └── weider-yu.php
+        ├── index.php
+        ├── lecturer
+        │   ├── ammar-rayes.php
+        │   ├── andrew-bond.php
+        │   ├── anna-lu.php
+        │   ├── anna-meng.php
+        │   ├── chao-li-tarng.php
+        │   ├── charles-zhang.php
+        │   ├── dan-harkey.php
+        │   ├── faramarz-mortezaie.php
+        │   ├── frank-butt.php
+        │   ├── frank-lin.php
+        │   ├── gopinath-k-vinodh.php
+        │   ├── index.php
+        │   ├── ishie-eswar.php
+        │   ├── jahan-ghofraniha.php
+        │   ├── john-gash.php
+        │   ├── juan-gomez.php
+        │   ├── preetpal-kang.php
+        │   ├── rakesh-ranjan.php
+        │   ├── richard-sinn.php
+        │   └── wo-tak-wu.php
+        ├── officehours.php
+        ├── staff
+        │   └── index.php
+        └── tenure-line
+            ├── ben-reed.php
+            ├── bernardo-flores.php
+            ├── carlos-rojas.php
+            ├── gheorghi-guzun.php
+            ├── haonan-wang.php
+            ├── index.php
+            ├── jerry-gao.php
+            ├── jorjeta-jetcheva.php
+            ├── jun-liu.php
+            ├── kaikai-liu.php
+            ├── magdalini-eirinaki.php
+            ├── mahima-agumbe-suresh.php
+            ├── rafael-kaliski.php
+            ├── rod-fatoohi.php
+            ├── wencen-wu.php
+            ├── xiao-su.php
+            └── younghee-park.php
