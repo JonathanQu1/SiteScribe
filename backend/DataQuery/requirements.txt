@@ -1,6 +1,0 @@
-# Vector Database Chat Pipeline
-chromadb
-google-generativeai
-langchain-google-genai
-langchain-core
-langchain
