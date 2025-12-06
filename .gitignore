@@ -35,5 +35,11 @@ __pycache__/
 # Node
 node_modules/
 
-# Production data (optional - uncomment if you want to ignore)
-# ProductionData/
+# Production data - ignore all except sqlite databases
+ProductionData/
+!ProductionData/**/*.db
+!ProductionData/**/*.sqlite
+!ProductionData/**/*.sqlite3
+
+# Test files
+test_markdownify.py
