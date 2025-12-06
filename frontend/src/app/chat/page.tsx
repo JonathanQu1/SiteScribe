@@ -414,6 +414,7 @@ export default function ChatPage() {
     currentSession?.datasetIds || []
   );
   const [isLoadingDatasets, setIsLoadingDatasets] = useState(true);
+  const [datasetOnlyMode, setDatasetOnlyMode] = useState(false);  // When true, only use dataset (no internet fallback)
 
   // Dataset editing state
   const [showDatasetPanel, setShowDatasetPanel] = useState(true);
@@ -623,11 +624,13 @@ export default function ChatPage() {
 
     try {
       console.log('🤖 Sending to API...');
+      console.log('📦 Dataset-only mode:', datasetOnlyMode);
       const response = await chatWithDatasets({
         message: messageToSend,
         dataset_ids: selectedDatasetIds,
         session_id: sessionToUse.id,  // Save messages to database
-        n_results: 5
+        n_results: 5,
+        dataset_only: datasetOnlyMode
       });
 
       console.log('✅ Received response:', response);
@@ -1594,6 +1597,49 @@ export default function ChatPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 min-h-0 flex flex-col overflow-hidden p-0">
+                  {/* Dataset Mode Toggle */}
+                  <div className="px-4 py-3 border-b bg-muted/30">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 min-w-0 pr-3">
+                        <Label className="text-sm font-medium cursor-pointer" onClick={() => setDatasetOnlyMode(!datasetOnlyMode)}>
+                          Dataset Only
+                        </Label>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {datasetOnlyMode 
+                            ? "Using only your datasets (more lenient search)" 
+                            : "Will search the web if needed"}
+                        </p>
+                      </div>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div 
+                              className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors",
+                                datasetOnlyMode ? "bg-primary" : "bg-muted"
+                              )}
+                              onClick={() => setDatasetOnlyMode(!datasetOnlyMode)}
+                            >
+                              <span 
+                                className={cn(
+                                  "pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform",
+                                  datasetOnlyMode ? "translate-x-4" : "translate-x-0"
+                                )}
+                              />
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent side="left">
+                            <p className="max-w-[200px] text-xs">
+                              {datasetOnlyMode 
+                                ? "Answers will only come from your datasets with more lenient matching" 
+                                : "If the dataset doesn't have the answer, the web will be searched"}
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                  </div>
+
                   <div className={cn("overflow-hidden min-h-0", editingDataset ? "flex-[0.4]" : "flex-1")}>
                     <ScrollArea className="h-full">
                       <div className="px-2 space-y-3">

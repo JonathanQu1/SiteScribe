@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Database, MessageSquare, LogIn, LogOut, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -30,8 +31,15 @@ export function Navbar() {
       <div className="flex h-16 items-center px-4">
         {/* Brand logo on left */}
         <div className="flex-1">
-          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <div className="font-bold text-xl text-primary">SiteScribe</div>
+          <Link href="/" className="inline-flex items-center hover:opacity-80 transition-opacity">
+            <Image 
+              src="/logo.png" 
+              alt="SiteScribe Logo" 
+              width={40} 
+              height={40}
+              className="object-contain flex-shrink-0"
+            />
+            <span className="font-bold text-xl text-primary leading-none">SiteScribe</span>
           </Link>
         </div>
         

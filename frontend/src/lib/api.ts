@@ -332,6 +332,7 @@ export interface ChatRequest {
   dataset_ids: string[];
   session_id?: string;  // Optional session ID to save messages
   n_results?: number;
+  dataset_only?: boolean;  // If true, only use dataset (no internet fallback), with more lenient retrieval
 }
 
 export interface ChatResponse {
@@ -354,6 +355,7 @@ export async function chatWithDatasets(request: ChatRequest): Promise<ChatRespon
     dataset_ids: request.dataset_ids,
     session_id: request.session_id,
     n_results: request.n_results || 5,
+    dataset_only: request.dataset_only ?? false,
   };
   
   const response = await fetch(`${API_BASE_URL}/api/chat`, {

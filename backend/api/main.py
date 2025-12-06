@@ -1284,6 +1284,7 @@ class ChatRequest(BaseModel):
     dataset_ids: List[str]
     session_id: Optional[str] = None  # Optional session ID to save messages
     n_results: int = 5  # Number of results per collection
+    dataset_only: bool = False  # If True, only use dataset (no internet fallback), with more lenient retrieval
 
 
 class ChatResponse(BaseModel):
@@ -2343,7 +2344,12 @@ async def chat_with_datasets(
         dataset_info_map = {}  # Maps dataset_id to dataset info
         
         # Increase n_results per query to get more candidates (we'll filter/rank later)
-        n_results_per_query = max(request.n_results, 10)  # At least 10 results per query
+        # When dataset_only mode is enabled, retrieve significantly more documents for better coverage
+        if request.dataset_only:
+            n_results_per_query = max(request.n_results * 3, 20)  # More lenient: 3x results, at least 20
+            logger.info(f"Dataset-only mode: increasing results per query to {n_results_per_query}")
+        else:
+            n_results_per_query = max(request.n_results, 10)  # At least 10 results per query
         
         for dataset_id in request.dataset_ids:
             # Verify dataset ownership
@@ -2434,7 +2440,12 @@ async def chat_with_datasets(
             combined = list(zip(all_documents, all_metadatas, all_distances))
             combined.sort(key=lambda x: x[2])  # Sort by distance
             # Take top n_results * number of datasets (but at least 5)
-            top_n = max(request.n_results * len(request.dataset_ids), 5)
+            # When dataset_only mode, keep more documents for better coverage
+            if request.dataset_only:
+                top_n = max(request.n_results * len(request.dataset_ids) * 2, 10)  # 2x more documents
+                logger.info(f"Dataset-only mode: keeping top {top_n} documents")
+            else:
+                top_n = max(request.n_results * len(request.dataset_ids), 5)
             combined = combined[:top_n]
             if combined:
                 all_documents, all_metadatas, all_distances = zip(*combined)
@@ -2453,13 +2464,20 @@ async def chat_with_datasets(
             })
         
         # Filter out irrelevant sources using an agent before generating response
+        # When dataset_only mode, be more lenient and keep more sources
+        if request.dataset_only:
+            min_sources_to_keep = min(5, len(all_documents))  # Keep at least 5 sources in dataset-only mode
+            logger.info(f"Dataset-only mode: keeping at least {min_sources_to_keep} sources")
+        else:
+            min_sources_to_keep = min(2, len(all_documents))  # Keep at least 2 sources, or all if fewer
+        
         all_documents, all_metadatas, all_distances = filter_relevant_sources(
             question=request.message,
             documents=all_documents,
             metadatas=all_metadatas,
             distances=all_distances if all_distances else [],
             google_api_key=google_api_key,
-            min_relevant=min(2, len(all_documents))  # Keep at least 2 sources, or all if fewer
+            min_relevant=min_sources_to_keep
         )
         
         # Capture filtered documents (for logging)
@@ -2554,7 +2572,10 @@ Answer:"""
         # Check if the answer indicates insufficient context
         tavily_sources = []
         tavily_used = False
-        if check_if_insufficient_context(answer):
+        # Skip Tavily fallback when dataset_only mode is enabled
+        if request.dataset_only:
+            logger.info("Dataset-only mode: skipping Tavily fallback, using only dataset sources")
+        elif check_if_insufficient_context(answer):
             logger.info("Answer indicates insufficient context, searching with Tavily...")
             tavily_sources, tavily_context = search_with_tavily(request.message)
             

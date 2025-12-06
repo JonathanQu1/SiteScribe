@@ -1,0 +1,110 @@
+https://www.marvellbenefits.com
+├── ca
+│   ├── enrollment
+│   │   ├── eligibility.html
+│   │   ├── interns.html
+│   │   ├── life-events
+│   │   │   └── there-are-changes-in-my-personal-life.html
+│   │   └── new-hires.html
+│   ├── financial-benefits
+│   │   ├── canada-retirement-programs.html
+│   │   ├── employee-stock-purchase-plan.html
+│   │   ├── life-and-disability-insurance.html
+│   │   └── mysunlife.ca
+│   ├── health
+│   │   ├── healthcare.html
+│   │   ├── medical-care-while-traveling.html
+│   │   ├── mental-health.html
+│   │   └── wellbeing
+│   │       ├── lyra.html
+│   │       └── sword.html
+│   ├── resources
+│   │   ├── contacts.html
+│   │   ├── events-canada.html
+│   │   └── plan-documents-and-resources.html
+│   └── work
+│       ├── canada-care-com.html
+│       ├── canada-cleo.html
+│       ├── care-built-for-your-life
+│       │   ├── growing-families.html
+│       │   ├── lgbtqia-benefits.html
+│       │   └── mental-health.html
+│       ├── employee-referral-program.html
+│       ├── employee-tuition-reimbursement.html
+│       ├── perks-and-discounts.html
+│       ├── pets.html
+│       ├── philanthropy.html
+│       ├── recognition-program.html
+│       └── time-off.html
+├── ca.html
+├── en
+│   └── marvellbenefits
+│       └── us
+│           └── resources
+│               └── plan-documents-and-resources.html
+├── us
+│   ├── enrollment
+│   │   ├── cobra.html
+│   │   ├── eligibility.html
+│   │   ├── enrolling-in-coverage.html
+│   │   ├── i-m-new-to-marvell.html
+│   │   ├── interns.html
+│   │   ├── life-events
+│   │   │   ├── adding-dependents.html
+│   │   │   ├── leaving-marvell-retiring.html
+│   │   │   ├── moving.html
+│   │   │   ├── my-spouse-is-changing-jobs.html
+│   │   │   ├── removing-dependents.html
+│   │   │   └── when-does-my-child-lose-coverage.html
+│   │   ├── life-events.html
+│   │   ├── open-enrollment-2026.html
+│   │   └── premiums.html
+│   ├── financial
+│   │   ├── 401-k-plan.html
+│   │   ├── critical-illness.html
+│   │   ├── disability-insurance.html
+│   │   ├── employee-stock-purchase-plan.html
+│   │   ├── fsa
+│   │   │   ├── day-care-fsa.html
+│   │   │   └── health-care-fsa.html
+│   │   ├── health-savings-account.html
+│   │   ├── legal-services-plan.html
+│   │   └── life-and-ad-d-insurance.html
+│   ├── health
+│   │   ├── dental
+│   │   ├── dental.html
+│   │   ├── medical
+│   │   │   ├── anthem-blue-cross.html
+│   │   │   ├── kaiser.html
+│   │   │   └── traveling.html
+│   │   ├── mental-health.html
+│   │   ├── vision.html
+│   │   └── wellbeing
+│   │       ├── 2ndmd.html
+│   │       ├── bloom.html
+│   │       ├── lyra.html
+│   │       ├── preventive-care.html
+│   │       └── sword.html
+│   ├── resources
+│   │   ├── benefits-contacts.html
+│   │   ├── events-us.html
+│   │   ├── healthcare-tax-forms.html
+│   │   ├── medical-terms-glossary.html
+│   │   └── plan-documents-and-resources.html
+│   └── work
+│       ├── care-built-for-your-life
+│       │   ├── growing-families.html
+│       │   ├── leaving-marvell-retiring.html
+│       │   ├── lgbtqia-benefits.html
+│       │   ├── mental-health.html
+│       │   └── supporting-a-loved-one.html
+│       ├── care-com.html
+│       ├── cleo.html
+│       ├── commuter-benefits.html
+│       ├── employee-tuition-reimbursement.html
+│       ├── perks-and-discounts.html
+│       ├── pet-benefits.html
+│       ├── philanthropy.html
+│       ├── recognition-program.html
+│       └── time-off.html
+└── us.html

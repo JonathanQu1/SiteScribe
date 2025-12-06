@@ -1,0 +1,144 @@
+{
+  "timestamp": "2025-12-05T19:27:25.049437",
+  "user_id": "bHixKJIDBtqAQx1vOdrxQXDXSesZULpc",
+  "session_id": "37af1a89-b729-4f73-9110-9d1ed13475ee",
+  "question": "Who is Rui Liu at SJSU?",
+  "dataset_ids": [
+    "5dc1f273-da06-4835-9a84-760c8884ca92"
+  ],
+  "retrieved_documents": [
+    {
+      "index": 0,
+      "document": "Skip to main content\n\n# Jun Liu\n\nAssistant Professor[junliu@sjsu.edu](mailto:junliu@sjsu.edu)ENG 261**Research Interest:** AI and robotics, multi-agent systems, decision-making, dynamic networks.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_jun-liu.php.md",
+        "content_length": "837",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/jun-liu.php",
+        "title": "Jun Liu | Computer Engineering",
+        "date": "2025-12-05T19:23:38.968563",
+        "summary": "",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.0
+    },
+    {
+      "index": 1,
+      "document": "Skip to main content\n\n# Chao-Li Tarng\n\nLecturer[chaoli.tarng@sjsu.edu](mailto:chaoli.tarng@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "content_length": "742",
+        "summary": "",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_chao-li-tarng.php.md",
+        "title": "Chao-Li Tarng | Computer Engineering",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/chao-li-tarng.php",
+        "date": "2025-12-05T19:23:40.449108",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.162997567653656
+    },
+    {
+      "index": 2,
+      "document": "Skip to main content\n\n# Xiao Su\n\nProfessor, Associate Dean for Graduate Studies and Research(408) 924-7366[xiao.su@sjsu.edu](mailto:xiao.su@sjsu.edu)ENG 284A**Research Interests:** Computer networking, multimedia communications,network security, and machine learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_xiao-su.php.md",
+        "content_length": "909",
+        "summary": "",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/xiao-su.php",
+        "date": "2025-12-05T19:23:39.252078",
+        "title": "Xiao Su | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.16591473817825317
+    },
+    {
+      "index": 3,
+      "document": "Skip to main content\n\n# Rakesh Ranjan\n\nLecturer[rakesh.ranjan@sjsu.edu](mailto:rakesh.ranjan@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Sep 5, 2025](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/lecturer/rakesh-ranjan.pcf)",
+      "metadata": {
+        "date": "2025-12-05T19:23:40.024663",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/rakesh-ranjan.php",
+        "summary": "",
+        "title": "Rakesh Ranjan | Computer Engineering",
+        "content_length": "894",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_rakesh-ranjan.php.md",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.16842081546783447
+    },
+    {
+      "index": 4,
+      "document": "Skip to main content\n\n# Frank Lin\n\nLecturer[frank.lin@sjsu.edu](mailto:frank.lin@sjsu.edu)E250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "title": "Frank Lin | Computer Engineering",
+        "content_length": "736",
+        "date": "2025-12-05T19:23:39.729317",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_frank-lin.php.md",
+        "summary": "",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/frank-lin.php",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17131438255310058
+    }
+  ],
+  "filtered_documents": [
+    {
+      "index": 0,
+      "document": "Skip to main content\n\n# Jun Liu\n\nAssistant Professor[junliu@sjsu.edu](mailto:junliu@sjsu.edu)ENG 261**Research Interest:** AI and robotics, multi-agent systems, decision-making, dynamic networks.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_jun-liu.php.md",
+        "content_length": "837",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/jun-liu.php",
+        "title": "Jun Liu | Computer Engineering",
+        "date": "2025-12-05T19:23:38.968563",
+        "summary": "",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.0
+    },
+    {
+      "index": 1,
+      "document": "Skip to main content\n\n# Chao-Li Tarng\n\nLecturer[chaoli.tarng@sjsu.edu](mailto:chaoli.tarng@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "content_length": "742",
+        "summary": "",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_chao-li-tarng.php.md",
+        "title": "Chao-Li Tarng | Computer Engineering",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/chao-li-tarng.php",
+        "date": "2025-12-05T19:23:40.449108",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.162997567653656
+    }
+  ],
+  "llm_prompt": {
+    "system": "You are a helpful assistant that answers questions based on the provided context from web search results.\n\nUse the information provided in the context to answer questions. The context comes from web search results.\n\nIMPORTANT: When referencing information from sources in your answer, you MUST use inline citations with the format [N] where N is the source number (e.g., [1], [2], [3]). \n- If you reference information from a single source, use [N] after that information.\n- If you reference information that comes from multiple sources, use [N, M] (comma-separated within the same brackets) to indicate all relevant sources. For example: [1, 2] or [1, 2, 3].\n- Always use square brackets with numbers as the delimiter for citations. Use commas to separate multiple source numbers within the same brackets.\n- Place citations immediately after the information you're referencing.\n- Ensure that the citations are always correct and match the referenced sources\n\nBe as detailed as possible, use markdown formatting to make the answer more readable.",
+    "human": "Context from web search:\n[Source 1: Rui Liu | College of Social Sciences (https://www.sjsu.edu/socialsciences/research/rsca-faculty-bio/liu-rui.php)]\n![We Are Spartans](/aspis/media/brand/logo-we-are-spartans.svg)\n\n[College of Social Sciences](https://www.sjsu.edu/socialsciences/index.php)\n\n# [College of Social Sciences](https://www.sjsu.edu/socialsciences/index.php)\n\n# Rui Liu\n\n|  |  |\n| --- | --- |\n| Rui Liu | **Professor** Department of Economics [rui.liu@sjsu.edu](mailto:rui.liu@sjsu.edu)    Keywords *Macroeconometrics, MCMC, Bayesian Econometrics* |\n\n![Rui Liu](/socialsciences/pics/portraits/lui-r.jpeg)\n\n**Professor**  \nDepartment of Economics  \n[rui.liu@sjsu.edu](mailto:rui.liu@sjsu.edu)\n\nKeywords  \n*Macroeconometrics, MCMC, Bayesian Econometrics*\n\n### Current Research Activities\n\nMy research has been in the area of macroeconometrics, which explores time series\nmethods for empirical macroeconomics. In particular, I have been interested in studying\nfactor models to test the predictions of macroeconomic theory and to estimate structural relations in the economy.\n\n### Research Connections to Current Events\n\nOne of my in-progress projects concerns nowcasting unemployment in the time of COVID-19.\nNowcasting in economics is the prediction of the present, the very near future, and\nthe very recent past state of an economic indicator. The term is a contraction of\n\"now\" and \"forecasting\". It has recently become popular in economics as typical measures\nused to assess the state of an economy (e.g., gross domestic product (GDP)), are only\ndetermined after a long delay and are subject to revision. Nowcasting models have\nbeen applied most notably in Central Banks, who use the estimates to monitor the state\nof the economy in real-time as a proxy for official measures. With this project, I\nseek to nowcast unemploiyment insurance claims in the time of COVID-19 to monitor\nthe U.S. labor market.\n\n### Other Languages\n\nMandarin Chinese\n\n## College of Social Sciences\n\n### Contact Us\n\n### Visit Office\n\n[Washington Square Hall 103](https://goo.gl/maps/RGkZstCjstuCmVWC6)  \n [One Washington Square](https://goo.gl/maps/RGkZstCjstuCmVWC6)  \n [San Jose, CA 95192-0107](https://goo.gl/maps/RGkZstCjstuCmVWC6)\n\nHours: Monday–Friday  \n8:30am–12:00pm and 1:00pm–5:00pm\n\n### Make a Gift\n\n![](/aspis/media/brand/icon-spartan-withbackground.svg)\n\n## Footer\n\nSan José State University\n\n* [SJSU on Facebook](https://www.facebook.com/sanjosestate)\n* [SJSU on Twitter/X](https://www.x.com/sjsu)\n* [SJSU on LinkedIn](https://www.linkedin.com/company/san-jose-state-university)\n* [SJSU on Instagram](https://www.instagram.com/sjsu)\n* [SJSU on YouTube](https://www.youtube.com/user/sjsu)\n\n![SJSU](/aspis/media/brand/logo-sjsu.svg)\n\n* [One Washington Square  \n  San José, CA 95192](#)\n* [408-924-1000](tel:4089241000)\n* [SJSU Online](https://www.sjsu.edu/online/index.php)\n\n* [Accessibility](https://www.sjsu.edu/accessibility/index.php)\n* [Accreditation](https://www.sjsu.edu/aiie/accreditation/index.php)\n* [Title IX](https://www.sjsu.edu/titleixeo/index.php)\n* [Diversity](https://www.sjsu.edu/diversity/index.php)\n* [Land Acknowledgement](https://www.sjsu.edu/diversity/land-acknowledgement/index.php)\n* [Privacy](https://www.sjsu.edu/privacy/index.php)\n\n### Colleges\n\n* [Business](https://www.sjsu.edu/cob/index.php)\n* [Education](https://www.sjsu.edu/education/index.php)\n* [Engineering](https://www.sjsu.edu/engineering/index.php)\n* [Graduate Studies](https://www.sjsu.edu/cgs/index.php)\n* [Health and Human Sciences](https://www.sjsu.edu/chhs/index.php)\n* [Information, Data and Society](https://www.sjsu.edu/information-data-society/index.php)\n* [Humanities and the Arts](https://www.sjsu.edu/humanitiesandarts/index.php)\n* [Professional Education](https://www.sjsu.edu/professional/index.php)\n* [Science](https://www.sjsu.edu/science/index.php)\n* [Social Science](https://www.sjsu.edu/socialsciences/index.php)\n\n### Resources\n\n* [A-Z Index](https://www.sjsu.edu/siteindex)\n* [Academic Catalog](https://catalog.sjsu.edu/index.php)\n* [Basic Needs Assistance](https://www.sjsu.edu/sjsucares/)\n* [Clery and Safety Reports](https://www.sjsu.edu/clery/)\n* [Bookstore](http://www.spartanbookstore.com/)\n* [Calendars](https://www.sjsu.edu/classes/calendar/index.php)\n* [Careers](https://careercenter.sjsu.edu/)\n* [Employees](https://www.sjsu.edu/up/index.php)\n* [Freedom of Speech](https://www.sjsu.edu/president/priorities-and-initiatives/free-speech/index.php)\n* [Immigration](https://sjsu.edu/immigration/)\n* [Spartan Safe Safety Mobile App](https://sjsu.apparmor.com/clients/sjsu.edu/)\n* [Well-being @ SJSU](https://www.sjsu.edu/wellbeing/index.php)\n\n### Contact Us\n\n* [Contact Form](https://www.sjsu.edu/contact/index.php)\n* [Directory](https://directory.sjsu.edu/)\n* [Doing Business with SJSU](https://www.sjsu.edu/about/doing-business-with-sjsu.php)\n* [Emergency Info](https://www.sjsu.edu/emergency/index.php)\n* [File a Complaint](https://www.sjsu.edu/up/resources/file-a-complaint.php)\n* [Report a Title IX Complaint](https://www.sjsu.edu/titleixeo/make-a-report/index.php)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n[Last Updated Feb 27, 2025](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/socialsciences/research/rsca-faculty-bio/liu-rui.pcf)\n\n## Footer\n\nSan José State University\n\n![SJSU](/aspis/media/brand/logo-sjsu.svg)\n\n![SJSU](/aspis/media/brand/logo-sjsu.svg)\n\n### Colleges\n\n### Resources\n\n### Contact Us\n\n---\n\n[Source 2: Faculty and Staff | Industrial and Systems Engineering (https://www.sjsu.edu/ise/about-us/faculty-staff/index.php)]\n [Skip to main content](#sjsu-maincontent)\n\n[Industrial and Systems Engineering](https://www.sjsu.edu/ise/index.php)\n\n[Charles W. Davidson College of Engineering](https://www.sjsu.edu/engineering/)\n\n# Faculty and Staff\n\n**Dr. Yasser Dessouky***Professor & Chair, Undergraduate Program Coordinator*  \n**Phone:** (408) 924-4133  \n**Email:** [yasser.dessouky@sjsu.edu](mailto:yasser.dessouky@sjsu.edu)  \n**Office:** Engr 485D  \n**Research interests:** Production and Lean systems, statistical process improvement, supply chain optimization,\nsimulation of large complex systems\n\n**Dr. Niranjani (Minnie) Patel***Professor, MS Engineering Management Coordinator*  \n**Phone:** (408) 924-4152  \n**Email:** [minnie.patel@sjsu.edu](mailto:minnie.patel@sjsu.edu)  \n**Research interests:** Applied Statistics, Applied Operations Research, Supply Chain Engineering, Data Analytics\n\n**Dr. S. Ayca Erdogan**   \n*Associate Professor, ISE Graduate Program Coordinator*  \n**Email:** [ayca.erdogan@sjsu.edu](mailto:ayca.erdogan@sjsu.edu)  \n**Office:** Engr 485F   \n**Research interests:** Data analytics, statistical, simulation and optimization modeling and applications\non problems related to service (healthcare) and production systems\n\n**Dr. Anil Kumar**  \n*Professor, Director of HFE Graduate Program*  \n**Phone:** (408) 924-7850  \n**Email:** [anil.kumar@sjsu.edu](mailto:anil.kumar@sjsu.edu)  \n**Office:** Engr 485I  \n**Research interests:** Product design and development (medical products and healthcare), ergonomics, human\nfactors, work measurement and analysis, lean manufacturing, production/operations\nmanagement, and safety\n\n**Dr. Behin Elahi**  \n*Associate Professor*  \n**Phone:** (408) 924-3204  \n**Email:** [behin.elahi@sjsu.edu](mailto:behin.elahi@sjsu.edu)   \n**Office:** Engr 485J\n\n**Research Lab:** Human-Robot Interaction and Collaboration  \n (HRIC) Lab\n\n**Research interests:** Human-Robot Interaction and  \nCollaboration; Simulation; Data Mining; Automation and  \nIndustrial Internet of Things; Human-Machine Interface;  \nOperations Research; Optimization; Supply Chain  \nPlanning; Statistical Quality Control and Healthcare; Decision  \nMaking Algorithms; Advanced Manufacturing Systems; Lean Manufacturing and Lean Enterprises;\nProduct Design and Development; Engineering Management; Virtual Reality (VR); Augmented\nReality (AR); Deep Learning; Machine Learning; Artificial Intelligience (AI)\n\n**Dr. Gaojian Huang**  \n*Assistant Professor*  \n**Phone**: (408) 924-4010  \n**Email**: [gaojian.huang@sjsu.edu](mailto:gaojian.huang@sjsu.edu?subject=)  \n**Office**: Engr 485E  \n**Research interests:** Human-AI interaction; Intelligent mobility; Embodied intelligence; Human-machine interface;\nSmart assistive technology; Human behavior modeling\n\n**Dr. Hongrui Liu***Associate Professor*  \n**Phone**: (408) 924-3989  \n**Email:** [hongrui.liu@sjsu.edu](mailto:hongrui.liu@sjsu.edu?subject=)  \n**Office:** Engr 485H   \n**Research interests**: Optimization and statistical modeling, algorithms, data analytics and their applications\nin supply chain and energy industry\n\n**Dr. Weizhi Lin**                                                               *Assistant Professor*  \n**Phone:** (408) 924-4430  \n**Email:** weizhi.lin@sjsu.edu                                                   **Office:** Engr 485B\n\n**Research interests:** AI for Smart Manufacturing and Healthcare,Domain-Informed Machine Learning for High-Dimensional\nData, Geometric Data Analysis, Quality Engineering and Applied Mathematics/Statistics\n\n**Dr. Yue (Lyla) Luo***Assistant Professor*  \n**Phone:** (408) 924-4105 **Email:** [yue.luo@sjsu.edu](mailto:yue.luo@sjsu.edu)  **Office:** Engr 485G **Research interests:** Human Factors and Ergonomics, Injury Prevention, Aging Health, Human-Robot Collaboration,\nHuman-Machine Interaction, Wearable Technology, Virtual Reality (VR), Augmented reality\n(AR), Biomechanics, Motion Analysis, Data Analytics\n\n**Dr. Jingyi Xie**                                                                      *Assistant Professor*                                                              **Phone:** (408) 924-4441                                                      **Email:** [jingyi.xie@sjsu.edu](mailto:jingyi.xie@sjsu.edu?subject=)                                                  **Office:** Engr 485A\n\n**Research interests:** Human-Computer Interaction (HCI), Human-Centered AI, Accessibility, User Experience\n(UX), Computer-Supported Collaborative Work\n\n**Dr. Anthony D Andre***Adjunct Professor, Principal,*Interface Analysis Associates  \n**Phone:** (408) 848-6014  \n**Email:** [anthony.andre@sjsu.edu](mailto:anthony.andre@sjsu.edu)\n\n**Dr. Abbas Moallem**  \n*Affiliated/Adjunct Professor*  \n**Email:** [abbas.moallem@sjsu.edu](mailto:abbas.moallem@sjsu.edu)\n\n**Dr. Andrew James***Adjunct Professor*  \n**Email:** [andrew.james@sjsu.edu](mailto:andrew.james@sjsu.edu)\n\n**Mr. Dan Rosenberg***Adjunct Professor*  \n**Email:**  [daniel.rosenberg@sjsu.edu](mailto:daniel.rosenberg@sjsu.edu)\n\n**Dr. Joseph Barjis***Adjunct Professor*  \n**Email:** [joseph.barjis@sjsu.edu](mailto:joseph.barjis@sjsu.edu)\n\n**Mr. Jose Flahaux***Adjunct Professor*  \n**Email:** [jose.flahaux@sjsu.edu](mailto:jose.flahaux@sjsu.edu)\n\n**Mr. Khaled Mabrouk***Adjunct Professor*  \n**Email:**  [khaled.mabrouk@sjsu.edu](mailto:khaled.mabrouk@sjsu.edu)\n\n**Mr. Patrick Tam** *Adjunct Professor  \nVice President of Operational Excellence, ServiceNow*  \n**Email:** [patrick.k.tam@sjsu.edu](mailto:patrick.tam@sjsu.edu)\n\n**Linkedin:** <https://www.linkedin.com/in/patricktam/>\n\n**Dr. Ramesh Srinivasan***Adjunct Professor*  \n**Email:** [ramesh.srinivasan@sjsu.edu](mailto:ramesh.srinivasan@sjsu.edu)\n\n**Dr. Shilpa Gupta***Adjunct Professor*  \n**Email:**[shilpa.gupta@sjsu.edu](mailto:shilpa.gupta@sjsu.edu?subject=)\n\n**Dr. Supreeta Amin***Adjunct Professor*  \n**Email:** [supreeta.amin@sjsu.edu](mailto:supreeta.amin@sjsu.edu)\n\n**Mr. Tom Pham***Adjunct Professor*  \n**Email:**[tom.pham@sjsu.edu](mailto:tom.pham@sjsu.edu?subject=)\n\n**Dr. Jacob Tsao**  \n*Emeritus Professor*   \n**Phone:** (408) 924-4088  \n**Email:** [jacob.tsao@sjsu.edu](mailto:jacob.tsao@sjsu.edu)   \n**Research interests:** Design of Statistical Experiment; Statistical Quality Control and Reliability Theory;\nOperations Research; Intelligent Transportation Systems; Efficient Operations of Large\nVehicles - Trucks and Buses\n\n**Dr. Louis Freund***Emeritus Professor*  \n**Phone:** (408) 924-3890  \n**Email:** [louis.freund@sjsu.edu](mailto:louis.freund@sjsu.edu)  \n**Office:** Engr 485  \n**Research interests:** Human factors engineering, work measurement, process (quality) control, system simulation,\nand engineering economics.\n\n**Dr. Kevin Corker***Emeritus Professor*  \n1953 - 2008\n\n**Mr. Marc Komrosky***Emeritus Professor*  \n1961 - 2012\n\n**Dr. Don Newnan***Distinguished Emeritus Professor*\n\n**Dr. Ernest Unwin***Emeritus Professor*  \n1933 - 2013\n\n**Gurpinder Kaur**  \n*Administrative Analyst*  \n**Phone:** (408) 924-3321  \n**Email:** [gurpinder.kaur@sjsu.edu](mailto:gurpinder.kaur@sjsu.edu)   \n**Office:** Engr 491B\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n|  |  |\n| --- | --- |\n|  |  |\n\n|  |  |\n| --- | --- |\n|  |  |\n\n---\n\n[Source 3: Liu, Rui | People (https://www.sjsu.edu/people/rui.liu/)]\nEducation · Doctor of Philosophy, Economics, Univ Of Cal-Irvine, 2013 · Master of Science, Applied Economics, City University of Hong Kong,\n\nQuestion: Who is Rui Liu at SJSU?\n\nAnswer:"
+  },
+  "llm_response": "Rui Liu at San José State University (SJSU) is a **Professor** in the **Department of Economics** within the **College of Social Sciences** [1].\n\nKey details about Rui Liu:\n*   **Title and Department:** Professor, Department of Economics [1].\n*   **Email:** rui.liu@sjsu.edu [1].\n*   **Keywords/Research Interests:** Macroeconometrics, MCMC, and Bayesian Econometrics [1].\n*   **Current Research Activities:** His research focuses on macroeconometrics, specifically using time series methods for empirical macroeconomics, such as studying factor models to test macroeconomic theory predictions and estimate structural relations in the economy [1].\n*   **Research Connection to Current Events:** He has an in-progress project to nowcast unemployment insurance claims during the COVID-19 pandemic to monitor the U.S. labor market [1]. Nowcasting is the prediction of the present, very near future, or very recent past state of an economic indicator [1].\n*   **Languages:** Speaks Mandarin Chinese [1].\n*   **Education:**\n    *   Doctor of Philosophy in Economics from the University of California, Irvine (2013) [3].\n    *   Master of Science in Applied Economics from City University of Hong Kong [3].\n\nThe College of Social Sciences office is located at Washington Square Hall 103 in San Jose, CA [1].",
+  "tavily_used": true,
+  "tavily_sources": [
+    {
+      "title": "Rui Liu | College of Social Sciences",
+      "url": "https://www.sjsu.edu/socialsciences/research/rsca-faculty-bio/liu-rui.php",
+      "date": "Unknown",
+      "favicon_url": "https://www.sjsu.edu/favicon.ico"
+    },
+    {
+      "title": "Faculty and Staff | Industrial and Systems Engineering",
+      "url": "https://www.sjsu.edu/ise/about-us/faculty-staff/index.php",
+      "date": "Unknown",
+      "favicon_url": "https://www.sjsu.edu/favicon.ico"
+    },
+    {
+      "title": "Liu, Rui | People",
+      "url": "https://www.sjsu.edu/people/rui.liu/",
+      "date": "Unknown",
+      "favicon_url": "https://www.sjsu.edu/favicon.ico"
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "timestamp": "2025-12-05T19:39:18.881611",
+  "user_id": "bHixKJIDBtqAQx1vOdrxQXDXSesZULpc",
+  "session_id": "0ee06b84-bc8f-4d6c-8733-c88e7910cfd7",
+  "question": "Who is Rui Liu at SJSU?",
+  "dataset_ids": [
+    "5dc1f273-da06-4835-9a84-760c8884ca92"
+  ],
+  "retrieved_documents": [
+    {
+      "index": 0,
+      "document": "Skip to main content\n\n# Jun Liu\n\nAssistant Professor[junliu@sjsu.edu](mailto:junliu@sjsu.edu)ENG 261**Research Interest:** AI and robotics, multi-agent systems, decision-making, dynamic networks.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/jun-liu.php",
+        "content_length": "837",
+        "date": "2025-12-05T19:23:38.968563",
+        "summary": "",
+        "title": "Jun Liu | Computer Engineering",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_jun-liu.php.md",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.0
+    },
+    {
+      "index": 1,
+      "document": "Skip to main content\n\n# Chao-Li Tarng\n\nLecturer[chaoli.tarng@sjsu.edu](mailto:chaoli.tarng@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_chao-li-tarng.php.md",
+        "content_length": "742",
+        "date": "2025-12-05T19:23:40.449108",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/chao-li-tarng.php",
+        "title": "Chao-Li Tarng | Computer Engineering",
+        "summary": "",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.162997567653656
+    },
+    {
+      "index": 2,
+      "document": "Skip to main content\n\n# Xiao Su\n\nProfessor, Associate Dean for Graduate Studies and Research(408) 924-7366[xiao.su@sjsu.edu](mailto:xiao.su@sjsu.edu)ENG 284A**Research Interests:** Computer networking, multimedia communications,network security, and machine learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "title": "Xiao Su | Computer Engineering",
+        "summary": "",
+        "content_length": "909",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/xiao-su.php",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_xiao-su.php.md",
+        "date": "2025-12-05T19:23:39.252078",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.16591473817825317
+    },
+    {
+      "index": 3,
+      "document": "Skip to main content\n\n# Frank Lin\n\nLecturer[frank.lin@sjsu.edu](mailto:frank.lin@sjsu.edu)E250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "content_length": "736",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_frank-lin.php.md",
+        "summary": "",
+        "title": "Frank Lin | Computer Engineering",
+        "date": "2025-12-05T19:23:39.729317",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/frank-lin.php",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17131438255310058
+    },
+    {
+      "index": 4,
+      "document": "Skip to main content\n\n# Anna (Jiheng) Lu\n\nLecturer[jiheng.lu@sjsu.edu](mailto:hsin-yi.meng@sjsu.edu)Anna Lu is a Lecturer at the Department of Computer Engineering at San José State\nUniversity and an SJSU alumna. She has worked at TCL Multimedia, Tesla, and Pure Storage,\nadvancing from Engineer to Technical Program Manager. She is passionate about teaching,\nmentoring students, and bridging practical engineering experience with academic learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "date": "2025-12-05T19:23:39.618429",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_anna-lu.php.md",
+        "content_length": "1091",
+        "summary": "",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/anna-lu.php",
+        "title": "Anna (Jiheng) Lu | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17334123849868774
+    },
+    {
+      "index": 5,
+      "document": "Skip to main content\n\n# Ron Mak\n\nLecturer[ron.mak@sjsu.edu](mailto:ron.mak@sjsu.edu)Eng 250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Nov 1, 2022](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/faculty-emeriti/ron-mak.pcf)",
+      "metadata": {
+        "title": "Ron Mak | Computer Engineering",
+        "summary": "",
+        "content_length": "884",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_faculty-emeriti_ron-mak.php.md",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/faculty-emeriti/ron-mak.php",
+        "date": "2025-12-05T19:23:39.279316",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.1787197232246399
+    },
+    {
+      "index": 6,
+      "document": "Skip to main content\n\n# Weider Yu\n\nProfessor(408) 924-7365[weider.yu@sjsu.edu](mailto:weider.yu@sjsu.edu)ENG 283G**Research Interests:**Distributed Software, Big Data and Mobile engineering, systems and development,tools\nand processes, distributed open software design technologies. Quality.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "content_length": "933",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_faculty-emeriti_weider-yu.php.md",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/faculty-emeriti/weider-yu.php",
+        "summary": "",
+        "date": "2025-12-05T19:23:39.670646",
+        "title": "Weider Yu | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17946305274963378
+    },
+    {
+      "index": 7,
+      "document": "Skip to main content\n\n# Office Hours\n\n[Check office hours](https://docs.google.com/spreadsheets/d/1hFJbOwVlOiOHMC_TnoD-TonyuePtvRK00kI1M5rjM70/edit#gid=0)\n\nIf you are looking for your instructor's contact information, please see the [Faculty](/cmpe/faculty/tenure-line/index.php), [Lecturer](/cmpe/faculty/lecturer/index.php), and [Staff](/cmpe/faculty/staff/index.php) directories.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Apr 24, 2024](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/officehours.pcf)",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/officehours.php",
+        "content_length": "1164",
+        "summary": "",
+        "title": "Office Hours | Computer Engineering",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_officehours.php.md",
+        "date": "2025-12-05T19:23:40.414382",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.1835645079612732
+    },
+    {
+      "index": 8,
+      "document": "Skip to main content\n\n# Preetpal Kang\n\nLecturer[preetpal.kang@sjsu.edu](mailto:preetpal.kang@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "title": "Preetpal Kang | Computer Engineering",
+        "content_length": "744",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_preetpal-kang.php.md",
+        "date": "2025-12-05T19:23:39.424974",
+        "summary": "",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/preetpal-kang.php",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.18377366065979003
+    },
+    {
+      "index": 9,
+      "document": "Skip to main content\n\n# Juan Gomez\n\nLecturer[juan.gomez@sjsu.edu](mailto:juan.gomez@sjsu.edu)E281\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/juan-gomez.php",
+        "date": "2025-12-05T19:23:39.470965",
+        "summary": "",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_juan-gomez.php.md",
+        "content_length": "739",
+        "title": "Juan Gomez | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.18590595722198486
+    }
+  ],
+  "filtered_documents": [
+    {
+      "index": 0,
+      "document": "Skip to main content\n\n# Jun Liu\n\nAssistant Professor[junliu@sjsu.edu](mailto:junliu@sjsu.edu)ENG 261**Research Interest:** AI and robotics, multi-agent systems, decision-making, dynamic networks.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/jun-liu.php",
+        "content_length": "837",
+        "date": "2025-12-05T19:23:38.968563",
+        "summary": "",
+        "title": "Jun Liu | Computer Engineering",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_jun-liu.php.md",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.0
+    },
+    {
+      "index": 1,
+      "document": "Skip to main content\n\n# Chao-Li Tarng\n\nLecturer[chaoli.tarng@sjsu.edu](mailto:chaoli.tarng@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_chao-li-tarng.php.md",
+        "content_length": "742",
+        "date": "2025-12-05T19:23:40.449108",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/chao-li-tarng.php",
+        "title": "Chao-Li Tarng | Computer Engineering",
+        "summary": "",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.162997567653656
+    },
+    {
+      "index": 2,
+      "document": "Skip to main content\n\n# Xiao Su\n\nProfessor, Associate Dean for Graduate Studies and Research(408) 924-7366[xiao.su@sjsu.edu](mailto:xiao.su@sjsu.edu)ENG 284A**Research Interests:** Computer networking, multimedia communications,network security, and machine learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "title": "Xiao Su | Computer Engineering",
+        "summary": "",
+        "content_length": "909",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/tenure-line/xiao-su.php",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_tenure-line_xiao-su.php.md",
+        "date": "2025-12-05T19:23:39.252078",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.16591473817825317
+    },
+    {
+      "index": 3,
+      "document": "Skip to main content\n\n# Frank Lin\n\nLecturer[frank.lin@sjsu.edu](mailto:frank.lin@sjsu.edu)E250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "content_length": "736",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_frank-lin.php.md",
+        "summary": "",
+        "title": "Frank Lin | Computer Engineering",
+        "date": "2025-12-05T19:23:39.729317",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/frank-lin.php",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17131438255310058
+    },
+    {
+      "index": 4,
+      "document": "Skip to main content\n\n# Anna (Jiheng) Lu\n\nLecturer[jiheng.lu@sjsu.edu](mailto:hsin-yi.meng@sjsu.edu)Anna Lu is a Lecturer at the Department of Computer Engineering at San José State\nUniversity and an SJSU alumna. She has worked at TCL Multimedia, Tesla, and Pure Storage,\nadvancing from Engineer to Technical Program Manager. She is passionate about teaching,\nmentoring students, and bridging practical engineering experience with academic learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "date": "2025-12-05T19:23:39.618429",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_anna-lu.php.md",
+        "content_length": "1091",
+        "summary": "",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/anna-lu.php",
+        "title": "Anna (Jiheng) Lu | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17334123849868774
+    },
+    {
+      "index": 5,
+      "document": "Skip to main content\n\n# Ron Mak\n\nLecturer[ron.mak@sjsu.edu](mailto:ron.mak@sjsu.edu)Eng 250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Nov 1, 2022](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/faculty-emeriti/ron-mak.pcf)",
+      "metadata": {
+        "title": "Ron Mak | Computer Engineering",
+        "summary": "",
+        "content_length": "884",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_faculty-emeriti_ron-mak.php.md",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/faculty-emeriti/ron-mak.php",
+        "date": "2025-12-05T19:23:39.279316",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.1787197232246399
+    },
+    {
+      "index": 6,
+      "document": "Skip to main content\n\n# Weider Yu\n\nProfessor(408) 924-7365[weider.yu@sjsu.edu](mailto:weider.yu@sjsu.edu)ENG 283G**Research Interests:**Distributed Software, Big Data and Mobile engineering, systems and development,tools\nand processes, distributed open software design technologies. Quality.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "content_length": "933",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_faculty-emeriti_weider-yu.php.md",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/faculty-emeriti/weider-yu.php",
+        "summary": "",
+        "date": "2025-12-05T19:23:39.670646",
+        "title": "Weider Yu | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.17946305274963378
+    },
+    {
+      "index": 7,
+      "document": "Skip to main content\n\n# Office Hours\n\n[Check office hours](https://docs.google.com/spreadsheets/d/1hFJbOwVlOiOHMC_TnoD-TonyuePtvRK00kI1M5rjM70/edit#gid=0)\n\nIf you are looking for your instructor's contact information, please see the [Faculty](/cmpe/faculty/tenure-line/index.php), [Lecturer](/cmpe/faculty/lecturer/index.php), and [Staff](/cmpe/faculty/staff/index.php) directories.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Apr 24, 2024](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/officehours.pcf)",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/officehours.php",
+        "content_length": "1164",
+        "summary": "",
+        "title": "Office Hours | Computer Engineering",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_officehours.php.md",
+        "date": "2025-12-05T19:23:40.414382",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.1835645079612732
+    },
+    {
+      "index": 8,
+      "document": "Skip to main content\n\n# Preetpal Kang\n\nLecturer[preetpal.kang@sjsu.edu](mailto:preetpal.kang@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "title": "Preetpal Kang | Computer Engineering",
+        "content_length": "744",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_preetpal-kang.php.md",
+        "date": "2025-12-05T19:23:39.424974",
+        "summary": "",
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/preetpal-kang.php",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.18377366065979003
+    },
+    {
+      "index": 9,
+      "document": "Skip to main content\n\n# Juan Gomez\n\nLecturer[juan.gomez@sjsu.edu](mailto:juan.gomez@sjsu.edu)E281\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund",
+      "metadata": {
+        "source_url": "https://www.sjsu.edu/cmpe/faculty/lecturer/juan-gomez.php",
+        "date": "2025-12-05T19:23:39.470965",
+        "summary": "",
+        "file_path": "/Users/aldo/SiteScribe/ProductionData/Scraping/bHixKJIDBtqAQx1vOdrxQXDXSesZULpc/5dc1f273-da06-4835-9a84-760c8884ca92/website_0/data-source/markdown_content/cmpe_faculty_lecturer_juan-gomez.php.md",
+        "content_length": "739",
+        "title": "Juan Gomez | Computer Engineering",
+        "_dataset_id": "5dc1f273-da06-4835-9a84-760c8884ca92",
+        "_website_idx": 0
+      },
+      "distance": 0.18590595722198486
+    }
+  ],
+  "llm_prompt": {
+    "system": "You are a helpful assistant that answers questions based on the provided context from a knowledge base.\n            \nUse only the information provided in the context to answer questions. If the context doesn't contain enough information to answer the question, say so clearly.\n\nIMPORTANT: When referencing information from sources in your answer, you MUST use inline citations with the format [N] where N is the source number (e.g., [1], [2], [3]). \n- If you reference information from a single source, use [N] after that information.\n- If you reference information that comes from multiple sources, use [N, M] (comma-separated within the same brackets) to indicate all relevant sources. For example: [1, 2] or [1, 2, 3].\n- Always use square brackets with numbers as the delimiter for citations. Use commas to separate multiple source numbers within the same brackets.\n- Place citations immediately after the information you're referencing.\n- Ensure that the citations are always correect and match the referenced sources\n\nBe as detailed as possible, use markdown formatting to make the answer more readable.",
+    "human": "Context from knowledge base:\n[Source 1: Jun Liu | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/tenure-line/jun-liu.php)]\nSkip to main content\n\n# Jun Liu\n\nAssistant Professor[junliu@sjsu.edu](mailto:junliu@sjsu.edu)ENG 261**Research Interest:** AI and robotics, multi-agent systems, decision-making, dynamic networks.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 2: Chao-Li Tarng | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/lecturer/chao-li-tarng.php)]\nSkip to main content\n\n# Chao-Li Tarng\n\nLecturer[chaoli.tarng@sjsu.edu](mailto:chaoli.tarng@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 3: Xiao Su | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/tenure-line/xiao-su.php)]\nSkip to main content\n\n# Xiao Su\n\nProfessor, Associate Dean for Graduate Studies and Research(408) 924-7366[xiao.su@sjsu.edu](mailto:xiao.su@sjsu.edu)ENG 284A**Research Interests:** Computer networking, multimedia communications,network security, and machine learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 4: Frank Lin | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/lecturer/frank-lin.php)]\nSkip to main content\n\n# Frank Lin\n\nLecturer[frank.lin@sjsu.edu](mailto:frank.lin@sjsu.edu)E250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 5: Anna (Jiheng) Lu | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/lecturer/anna-lu.php)]\nSkip to main content\n\n# Anna (Jiheng) Lu\n\nLecturer[jiheng.lu@sjsu.edu](mailto:hsin-yi.meng@sjsu.edu)Anna Lu is a Lecturer at the Department of Computer Engineering at San José State\nUniversity and an SJSU alumna. She has worked at TCL Multimedia, Tesla, and Pure Storage,\nadvancing from Engineer to Technical Program Manager. She is passionate about teaching,\nmentoring students, and bridging practical engineering experience with academic learning.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 6: Ron Mak | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/faculty-emeriti/ron-mak.php)]\nSkip to main content\n\n# Ron Mak\n\nLecturer[ron.mak@sjsu.edu](mailto:ron.mak@sjsu.edu)Eng 250\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Nov 1, 2022](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/faculty-emeriti/ron-mak.pcf)\n\n---\n\n[Source 7: Weider Yu | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/faculty-emeriti/weider-yu.php)]\nSkip to main content\n\n# Weider Yu\n\nProfessor(408) 924-7365[weider.yu@sjsu.edu](mailto:weider.yu@sjsu.edu)ENG 283G**Research Interests:**Distributed Software, Big Data and Mobile engineering, systems and development,tools\nand processes, distributed open software design technologies. Quality.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 8: Office Hours | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/officehours.php)]\nSkip to main content\n\n# Office Hours\n\n[Check office hours](https://docs.google.com/spreadsheets/d/1hFJbOwVlOiOHMC_TnoD-TonyuePtvRK00kI1M5rjM70/edit#gid=0)\n\nIf you are looking for your instructor's contact information, please see the [Faculty](/cmpe/faculty/tenure-line/index.php), [Lecturer](/cmpe/faculty/lecturer/index.php), and [Staff](/cmpe/faculty/staff/index.php) directories.\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n[Last Updated Apr 24, 2024](https://a.cms.omniupdate.com/11/?skin=sjsu&account=sjsu&site=www&action=de&path=/cmpe/faculty/officehours.pcf)\n\n---\n\n[Source 9: Preetpal Kang | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/lecturer/preetpal-kang.php)]\nSkip to main content\n\n# Preetpal Kang\n\nLecturer[preetpal.kang@sjsu.edu](mailto:preetpal.kang@sjsu.edu)\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\n---\n\n[Source 10: Juan Gomez | Computer Engineering (https://www.sjsu.edu/cmpe/faculty/lecturer/juan-gomez.php)]\nSkip to main content\n\n# Juan Gomez\n\nLecturer[juan.gomez@sjsu.edu](mailto:juan.gomez@sjsu.edu)E281\n\n## Computer Engineering\n\n- [Computer Engineering on Facebook](https://www.facebook.com/pages/SJSU-Computer-and-Software-Engineering/147634822092674)\n- [Computer Engineering on LinkedIn](https://www.linkedin.com/groups?home=&gid=2259677&trk=groups_most_recent-h-logo)\n\n### Contact Us\n\nPhone: 408-924-4150  \nFax: 408-924-4153  \nEmail: [frontdesk-computer-engineering@sjsu.edu](mailto:frontdesk-computer-engineering@sjsu.edu)\n\n### Visit Office\n\nEngineering Building Room 284  \nOne Washington Square  \nSan Jose, CA 95192-0180\n\nMonday - Friday  \n  8am - 12pm  \n  CLOSED FOR LUNCH (12pm - 1pm)  \n  1pm - 5pm\n\n### Make a Gift\n\nGive to the H&A Fund\n\nQuestion: Who is Rui Liu at SJSU?\n\nAnswer:"
+  },
+  "llm_response": "The provided context does not contain information about a person named Rui Liu at SJSU. It includes information about Jun Liu [1].",
+  "tavily_used": false,
+  "tavily_sources": []
+}
