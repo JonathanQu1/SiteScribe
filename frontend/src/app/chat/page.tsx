@@ -1734,7 +1734,7 @@ export default function ChatPage() {
                         <div
                           key={dataset.id}
                           className={cn(
-                            "p-3 rounded-lg border transition-all cursor-pointer",
+                            "p-3 rounded-lg border transition-all cursor-pointer w-[330px] shrink-0",
                             selectedDatasetIds.includes(dataset.id)
                               ? "bg-primary/5 border-primary"
                               : "bg-card hover:bg-accent/50"
@@ -1764,8 +1764,8 @@ export default function ChatPage() {
                               </div>
                               <div className="space-y-1 mt-2">
                                 {dataset.websites.map((website, idx) => (
-                                  <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1">
-                                    <Globe className="h-3 w-3" />
+                                  <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1 overflow-hidden">
+                                    <Globe className="h-3 w-3 mt-0.5 shrink-0" />
                                     {website.url}
                                   </div>
                                 ))}

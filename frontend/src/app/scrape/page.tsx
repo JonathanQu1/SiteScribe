@@ -1363,7 +1363,7 @@ export default function ScrapePage() {
           </div>
 
           {/* Column 2: Available Datasets */}
-          <div className="h-full min-h-0">
+          <div className="h-full min-h-0 ">
             <Card className="h-full flex flex-col shadow-sm">
               <CardHeader className="shrink-0 border-b">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -1420,9 +1420,11 @@ export default function ScrapePage() {
                             
                             <div className="space-y-1">
                               {dataset.websites.map((website, idx) => (
-                                <div key={idx} className="text-xs text-muted-foreground flex items-center gap-1">
+                                <div key={idx} className="grid grid-cols-[auto,1fr] items-start gap-1">
                                   <Globe className="h-3 w-3" />
-                                  {website.url} (depth: {website.depth})
+                                  <span className="text-xs text-muted-foreground break-words [overflow-wrap:anywhere] leading-snug">
+                                      {website.url} (depth: {website.depth})
+                                    </span>
                                 </div>
                               ))}
                             </div>
