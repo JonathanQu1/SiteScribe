@@ -1,6 +1,11 @@
 """
 Unified API Server for SiteScribe
 Combines web scraping and ChromaDB ingestion with progress streaming
+
+This module uses:
+- ProgressManager: Centralized progress tracking and SSE streaming
+- WorkflowPhase/WorkflowStatus: Standardized state enums
+- ProgressUpdate: Canonical progress update schema
 """
 
 import os
@@ -34,6 +39,16 @@ sys.path.insert(0, str(backend_dir))
 from UnifiedWorkflow.scrape_and_ingest import UnifiedWorkflow
 from api.database import DatasetDB
 from api.scrape_cache import find_cached_scrape, copy_cached_scrape, store_scrape_in_cache, cleanup_empty_directories
+from api.progress_manager import ProgressManager
+from api.models import (
+    ProgressUpdate,
+    WorkflowPhase,
+    WorkflowStatus,
+    WebsiteConfig,
+    CreateDatasetRequest,
+    AddWebsiteRequest,
+    DatasetResponse,
+)
 
 # Import for RAG chat functionality
 import chromadb
@@ -203,8 +218,18 @@ sqlite_db_dir.mkdir(parents=True, exist_ok=True)
 db_path = os.getenv("DATABASE_PATH", str(sqlite_db_dir / "datasets.db"))
 db = DatasetDB(db_path=db_path)
 
-# In-memory storage for progress streams (queues can't be persisted)
-progress_streams: Dict[str, asyncio.Queue] = {}
+# In-memory storage for progress managers (handles SSE streaming)
+# Maps dataset_id -> ProgressManager instance
+progress_managers: Dict[str, ProgressManager] = {}
+
+# Legacy alias for compatibility (returns the queue from the progress manager)
+def get_progress_queue(dataset_id: str) -> Optional[asyncio.Queue]:
+    """Get the progress queue for a dataset (for SSE streaming)."""
+    manager = progress_managers.get(dataset_id)
+    return manager.queue if manager else None
+
+# Backwards compatibility alias
+progress_streams = progress_managers  # type: ignore
 
 
 # Authentication and Authorization dependencies
@@ -233,55 +258,46 @@ def verify_dataset_ownership(dataset: Dict, user_id: str) -> None:
         )
 
 
-# Pydantic models
-class WebsiteConfig(BaseModel):
-    url: str
-    depth: int = 1
+# Models are imported from api.models
+# WebsiteConfig, CreateDatasetRequest, DatasetResponse, ProgressUpdate, WorkflowPhase, WorkflowStatus
 
 
-class CreateDatasetRequest(BaseModel):
-    name: str
-    websites: List[WebsiteConfig]
-    user_id: Optional[str] = None
-
-
-class DatasetResponse(BaseModel):
-    id: str
-    name: str
-    status: str  # 'pending', 'processing', 'completed', 'failed'
-    progress: float
-    websites: List[Dict]
-    createdAt: str
-    error: Optional[str] = None
-    user_id: Optional[str] = None
-
-
-class ProgressUpdate(BaseModel):
-    dataset_id: str
-    phase: str  # 'scraping', 'ingestion'
-    status: str
-    progress: float
-    message: str
-    details: Optional[Dict] = None
-
-
-async def run_scraping_and_ingestion(dataset_id: str, dataset_name: str, websites: List[WebsiteConfig], user_id: Optional[str] = None):
+async def process_websites(
+    dataset_id: str,
+    dataset_name: str,
+    websites: List[Tuple[int, WebsiteConfig]],
+    user_id: Optional[str] = None,
+    is_new_dataset: bool = True
+):
     """
-    Unified workflow: Scrape websites and ingest into ChromaDB.
-    Uses UnifiedWorkflow for straightforward progress streaming.
+    Process one or more websites for scraping and embedding.
+    
+    This is the unified processing function that handles both new datasets
+    and adding websites to existing datasets. It uses ProgressManager for
+    centralized progress tracking and SSE streaming.
+    
+    Args:
+        dataset_id: Dataset ID
+        dataset_name: Dataset name (for logging)
+        websites: List of (website_index, WebsiteConfig) tuples
+        user_id: User ID for directory structure
+        is_new_dataset: If True, update overall dataset status
     """
-    queue = progress_streams.get(dataset_id)
-    if not queue:
+    manager = progress_managers.get(dataset_id)
+    if not manager:
+        logger.error(f"No progress manager found for dataset {dataset_id}")
         return
     
     try:
         # Update status to processing
-        db.update_dataset(dataset_id, status="processing", progress=0.0)
+        if is_new_dataset:
+            db.update_dataset(dataset_id, status="processing", progress=0.0)
         
-        await queue.put(ProgressUpdate(
+        # Send initial progress update
+        await manager.send_update(ProgressUpdate(
             dataset_id=dataset_id,
-            phase="scraping",
-            status="processing",
+            phase=WorkflowPhase.INITIALIZING,
+            status=WorkflowStatus.PROCESSING,
             progress=0.0,
             message="Starting workflow..."
         ))
@@ -290,381 +306,207 @@ async def run_scraping_and_ingestion(dataset_id: str, dataset_name: str, website
         google_api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
         spider_api_key = os.getenv("SPIDER_API_KEY")
         
-        # Determine base directory for this dataset (scraping directory)
+        # Determine base directory for this dataset
         base_dir = get_scraping_dir(user_id, dataset_id)
         
         total_websites = len(websites)
-        all_markdown_dirs = []
+        completed_count = 0
         
-        # Process each website with unified workflow
-        for idx, website in enumerate(websites):
-            website_progress_start = (idx / total_websites) * 100
-            website_progress_end = ((idx + 1) / total_websites) * 100
+        # Process each website
+        for i, (idx, website) in enumerate(websites):
+            progress_start = (i / total_websites) * 100
+            progress_end = ((i + 1) / total_websites) * 100
             
-            await queue.put(ProgressUpdate(
-                dataset_id=dataset_id,
-                phase="scraping",
-                status="processing",
-                progress=website_progress_start,
-                message=f"Processing website {idx + 1}/{total_websites}: {website.url}",
-                details={
-                    "website_index": idx,
-                    "website_url": website.url,
-                    "website_depth": website.depth,
-                    "website_status": "processing"
-                }
-            ))
+            # Signal website start
+            await manager.signal_website_start(idx, website.url, total_websites)
             
             try:
-                # Determine output directory for this website
-                website_output_dir = base_dir / f"website_{idx}"
-                
-                # Determine ChromaDB path (shared across all websites in dataset)
-                db_path = get_chroma_db_path()
-                collection_name = f"dataset_{dataset_id}_website_{idx}"
-                
-                # Check cache first
-                cached_path = find_cached_scrape(website.url, website.depth, base_dir)
-                used_cache = False
-                
-                if cached_path:
-                    # Copy from cache
-                    logger.info(f"Using cached scrape for {website.url} (depth {website.depth})")
-                    await queue.put(ProgressUpdate(
-                        dataset_id=dataset_id,
-                        phase="scraping",
-                        status="processing",
-                        progress=website_progress_start + 5.0,
-                        message=f"Using cached data for {website.url}...",
-                        details={
-                            "website_index": idx,
-                            "website_url": website.url,
-                            "website_status": "processing",
-                            "from_cache": True
-                        }
-                    ))
-                    
-                    if copy_cached_scrape(cached_path, website_output_dir):
-                        used_cache = True
-                        # Save URLs from cached link_results.txt to database
-                        link_results_path = website_output_dir / "data-source" / "link_results.txt"
-                        if link_results_path.exists():
-                            try:
-                                with open(link_results_path, 'r', encoding='utf-8') as f:
-                                    urls = [line.strip() for line in f if line.strip()]
-                                if urls:
-                                    db.add_urls_to_website(dataset_id, idx, urls)
-                                    logger.info(f"Saved {len(urls)} URL(s) from cache to database for website {idx}")
-                            except Exception as e:
-                                logger.warning(f"Error saving cached URLs to database: {e}")
-                        # Update progress to indicate scraping phase is complete (using cache)
-                        await queue.put(ProgressUpdate(
-                            dataset_id=dataset_id,
-                            phase="scraping",
-                            status="completed",
-                            progress=website_progress_start + 35.0,  # 35% of website progress = scraping done
-                            message=f"Copied cached data for {website.url}",
-                            details={
-                                "website_index": idx,
-                                "website_url": website.url,
-                                "website_status": "completed",
-                                "from_cache": True
-                            }
-                        ))
-                    else:
-                        logger.warning(f"Failed to copy cached scrape, will scrape fresh")
-                        used_cache = False
-                
-                # Create a queue for progress updates from this workflow
-                workflow_queue = asyncio.Queue()
-                
-                # Progress callback that forwards to queue (synchronous wrapper)
-                def progress_callback(update: Dict):
-                    """Forward progress updates to queue."""
-                    # Put update in workflow queue, will be processed by monitor task
-                    try:
-                        phase = update.get("phase", "unknown")
-                        logger.info(f"Progress callback received: phase={phase}, status={update.get('status')}, progress={update.get('progress')}, message={update.get('message', '')[:50]}")
-                        workflow_queue.put_nowait(update)
-                    except Exception as e:
-                        logger.warning(f"Error queuing progress update: {e}", exc_info=True)
-                
-                # Task to monitor workflow progress and forward to main queue
-                async def monitor_workflow_progress():
-                    """Monitor workflow progress and forward updates."""
-                    ingestion_started = False
-                    while True:
-                        try:
-                            # Wait for update with very short timeout for faster processing
-                            # Use shorter timeout when queue has items to process them quickly
-                            queue_size = workflow_queue.qsize()
-                            timeout = 0.01 if queue_size > 0 else 0.1  # 10ms if items queued, 100ms otherwise
-                            try:
-                                update = await asyncio.wait_for(workflow_queue.get(), timeout=timeout)
-                            except asyncio.TimeoutError:
-                                continue
-                            
-                            phase = update.get("phase", "scraping")
-                            status = update.get("status", "processing")
-                            progress = update.get("progress", 0.0)
-                            message = update.get("message", "")
-                            details = update.get("details", {})
-                            
-                            logger.info(f"Monitor processing update: phase={phase}, status={status}, progress={progress}, website_idx={idx}")
-                            
-                            # Track when ingestion phase starts
-                            if phase == "ingestion" and not ingestion_started:
-                                ingestion_started = True
-                                logger.info(f"Ingestion phase started for website {idx} ({website.url})")
-                            
-                            # Scale progress to website's portion
-                            # If we used cache, scraping phase is already at 35%
-                            if used_cache and phase == "scraping":
-                                # Skip scraping progress updates if using cache
-                                continue
-                            
-                            # For ingestion phase, scale based on whether cache was used
-                            if phase == "ingestion":
-                                # Ingestion phase progress is 70-100% in workflow, scale to website's portion
-                                # Website progress range: website_progress_start (e.g., 0%) to website_progress_end (e.g., 100%)
-                                if used_cache:
-                                    # When using cache, scraping was skipped (at 35%), so ingestion goes from 35% to 100%
-                                    ingestion_start = website_progress_start + 35.0
-                                    ingestion_progress_range = website_progress_end - ingestion_start
-                                else:
-                                    # When not using cache, scraping took 0-70%, so ingestion goes from 70% to 100%
-                                    ingestion_start = website_progress_start + (70.0 / 100.0) * (website_progress_end - website_progress_start)
-                                    ingestion_progress_range = website_progress_end - ingestion_start
-                                
-                                # Scale workflow progress (70-100%) to ingestion range
-                                scaled_progress = ingestion_start + ((progress - 70.0) / 30.0) * ingestion_progress_range
-                            else:
-                                # Scraping phase: scale from 0-70% to website's portion
-                                scaled_progress = website_progress_start + (progress / 100) * (website_progress_end - website_progress_start)
-                            
-                            # Add website info to details
-                            # For ingestion phase, ensure website_status is set to "processing" if not already set
-                            # When scraping phase completes, keep status as "processing" since embedding is still pending
-                            if phase == "ingestion":
-                                website_status = details.get("website_status", "processing")
-                            elif phase == "scraping" and status == "completed":
-                                # Scraping is done but embedding hasn't started yet - keep as processing
-                                website_status = "processing"
-                            else:
-                                website_status = status if phase == "scraping" else details.get("website_status", "processing")
-                            
-                            details.update({
-                                "website_index": idx,
-                                "website_url": website.url,
-                                "website_status": website_status,
-                                "progress_pct": scaled_progress - website_progress_start  # Relative progress for this website
-                            })
-                            
-                            progress_update_obj = ProgressUpdate(
-                                dataset_id=dataset_id,
-                                phase=phase,
-                                status=status,
-                                progress=scaled_progress,
-                                message=message,
-                                details=details
-                            )
-                            
-                            logger.info(f"Sending progress update to queue: phase={phase}, status={status}, progress={scaled_progress:.1f}%, message={message[:50]}")
-                            await queue.put(progress_update_obj)
-                            
-                            # Update dataset progress
-                            db.update_dataset(dataset_id, progress=scaled_progress)
-                            
-                            # Update website-specific progress
-                            if phase in ["scraping", "ingestion"] and "website_index" in details:
-                                website_idx = details.get("website_index")
-                                if website_idx is not None:
-                                    try:
-                                        # For ingestion, use the scaled progress relative to website
-                                        website_progress = scaled_progress - website_progress_start
-                                        db.update_website_status(
-                                            dataset_id,
-                                            website_idx,
-                                            status=status,
-                                            progress=min(100.0, website_progress)
-                                        )
-                                    except Exception as e:
-                                        logger.error(f"Error updating website status: {e}")
-                                
-                        except Exception as e:
-                            logger.error(f"Error in workflow progress monitor: {e}")
-                            break
-                
-                # Start monitoring task
-                monitor_task = asyncio.create_task(monitor_workflow_progress())
-                
-                try:
-                    if not used_cache:
-                        # Create unified workflow and scrape
-                        workflow = UnifiedWorkflow(
-                            root_url=website.url,
-                            max_depth=website.depth,
-                            output_dir=str(website_output_dir),
-                            db_path=db_path,
-                            collection_name=collection_name,
-                            google_api_key=google_api_key,
-                            spider_api_key=spider_api_key,
-                            progress_callback=progress_callback,
-                            verify_ssl=True,
-                            max_concurrent=50
-                        )
-                        
-                        # Run unified workflow (scrapes and ingests)
-                        await workflow.run()
-                        
-                        # Store in cache after successful scrape
-                        store_scrape_in_cache(website_output_dir, website.url, website.depth, base_dir)
-                        # Clean up empty directories after moving to cache
-                        cleanup_empty_directories(website_output_dir, base_dir)
-                    else:
-                        # Only run ingestion phase if we used cache
-                        # We still need to initialize the workflow to set up paths
-                        workflow = UnifiedWorkflow(
-                            root_url=website.url,
-                            max_depth=website.depth,
-                            output_dir=str(website_output_dir),
-                            db_path=db_path,
-                            collection_name=collection_name,
-                            google_api_key=google_api_key,
-                            spider_api_key=spider_api_key,
-                            progress_callback=progress_callback,
-                            verify_ssl=True,
-                            max_concurrent=50
-                        )
-                        
-                        # Initialize scraper paths (needed for ingestion phase)
-                        from Scraper.web_scraper_optimized import WebScraperOptimized
-                        workflow.scraper = WebScraperOptimized(
-                            root_url=website.url,
-                            max_depth=website.depth,
-                            verify_ssl=True,
-                            spider_api_key=spider_api_key,
-                            save_markdown=True,
-                            scrape_directory=False,
-                            download_files=False,
-                            max_concurrent=50
-                        )
-                        workflow.scraper.markdown_dir = str(website_output_dir / "data-source" / "markdown_content")
-                        workflow.scraper.raw_html_dir = str(website_output_dir / "data-source" / "raw_html")
-                        
-                        # Fetch favicon if it doesn't exist
-                        await workflow._fetch_favicon()
-                        
-                        # Run only ingestion phase (skip scraping)
-                        await workflow._ingestion_phase()
-                finally:
-                    # Wait for all queued updates to be processed before cancelling monitor
-                    # Give the monitor time to process any remaining ingestion updates
-                    max_wait_time = 5.0  # Maximum time to wait for queue to drain
-                    wait_interval = 0.1  # Check every 100ms
-                    waited = 0.0
-                    
-                    while workflow_queue.qsize() > 0 and waited < max_wait_time:
-                        await asyncio.sleep(wait_interval)
-                        waited += wait_interval
-                    
-                    if workflow_queue.qsize() > 0:
-                        logger.warning(f"Monitor task cancelled with {workflow_queue.qsize()} updates still in queue")
-                    
-                    # Cancel monitoring task
-                    monitor_task.cancel()
-                    try:
-                        await monitor_task
-                    except asyncio.CancelledError:
-                        pass
-                
-                # Store markdown directory for reference
-                markdown_dir = website_output_dir / "data-source" / "markdown_content"
-                if markdown_dir.exists():
-                    all_markdown_dirs.append(str(markdown_dir))
-                
-                # Save URLs from link_results.txt to database
-                link_results_path = website_output_dir / "data-source" / "link_results.txt"
-                if link_results_path.exists():
-                    try:
-                        with open(link_results_path, 'r', encoding='utf-8') as f:
-                            urls = [line.strip() for line in f if line.strip()]
-                        if urls:
-                            added_count = db.add_urls_to_website(dataset_id, idx, urls)
-                            logger.info(f"Saved {added_count} URL(s) to database for website {idx}")
-                    except Exception as e:
-                        logger.warning(f"Error saving URLs to database: {e}")
-                else:
-                    # If link_results.txt doesn't exist, at least save the root URL
-                    db.add_urls_to_website(dataset_id, idx, [website.url])
-                
-                # Update website status
-                db.update_website_status(dataset_id, idx, status="completed", progress=100.0)
-                
-                await queue.put(ProgressUpdate(
+                # Process this website
+                await _process_single_website_internal(
                     dataset_id=dataset_id,
-                    phase="scraping",
-                    status="processing",
-                    progress=website_progress_end,
-                    message=f"Completed website {idx + 1}/{total_websites}: {website.url}",
-                    details={
-                        "website_index": idx,
-                        "website_url": website.url,
-                        "website_status": "completed"
-                    }
-                ))
+                    website=website,
+                    website_index=idx,
+                    progress_manager=manager,
+                    progress_start=progress_start,
+                    progress_end=progress_end,
+                    base_dir=base_dir,
+                    google_api_key=google_api_key,
+                    spider_api_key=spider_api_key
+                )
+                
+                # Signal website complete
+                await manager.signal_website_complete(idx, website.url, total_websites)
+                completed_count += 1
                 
             except Exception as e:
-                error_msg = f"Error processing {website.url}: {str(e)}"
-                db.update_website_status(dataset_id, idx, status="failed", error=str(e))
-                
-                await queue.put(ProgressUpdate(
-                    dataset_id=dataset_id,
-                    phase="scraping",
-                    status="failed",
-                    progress=website_progress_start,
-                    message=error_msg,
-                    details={
-                        "website_index": idx,
-                        "website_url": website.url,
-                        "error": str(e)
-                    }
-                ))
+                error_msg = str(e)
+                logger.error(f"Error processing website {website.url}: {error_msg}", exc_info=True)
+                await manager.signal_website_error(idx, website.url, error_msg)
         
-        # All websites processed
-        dataset = db.get_dataset(dataset_id)
-        completed_count = sum(1 for w in dataset["websites"] if w.get("status") == "completed") if dataset else 0
+        # All websites processed - signal completion
+        await manager.signal_completion(total_websites, completed_count)
         
-        db.update_dataset(dataset_id, status="completed", progress=100.0)
-        
-        await queue.put(ProgressUpdate(
-            dataset_id=dataset_id,
-            phase="complete",
-            status="completed",
-            progress=100.0,
-            message=f"All {total_websites} website(s) processed successfully!",
-            details={
-                "total_websites": total_websites,
-                "completed": completed_count
-            }
-        ))
-    
     except Exception as e:
         error_msg = f"Unexpected error: {str(e)}"
-        db.update_dataset(dataset_id, status="failed", error=error_msg)
-        
-        await queue.put(ProgressUpdate(
-            dataset_id=dataset_id,
-            phase="error",
-            status="failed",
-            progress=0.0,
-            message=error_msg,
-            details={"error": str(e)}
-        ))
+        logger.error(error_msg, exc_info=True)
+        await manager.signal_error(error_msg)
+
+
+async def _process_single_website_internal(
+    dataset_id: str,
+    website: WebsiteConfig,
+    website_index: int,
+    progress_manager: ProgressManager,
+    progress_start: float,
+    progress_end: float,
+    base_dir: Path,
+    google_api_key: Optional[str],
+    spider_api_key: Optional[str]
+):
+    """
+    Internal function to process a single website.
     
-    finally:
-        # Signal completion
-        await queue.put(None)
+    This handles the actual scraping/embedding workflow for one website,
+    including cache handling and progress tracking.
+    """
+    # Determine output directory for this website
+    website_output_dir = base_dir / f"website_{website_index}"
+    
+    # Determine ChromaDB path and collection name
+    db_path = get_chroma_db_path()
+    collection_name = f"dataset_{dataset_id}_website_{website_index}"
+    
+    # Check cache first
+    cached_path = find_cached_scrape(website.url, website.depth, base_dir)
+    used_cache = False
+    
+    if cached_path:
+        logger.info(f"Using cached scrape for {website.url} (depth {website.depth})")
+        
+        if copy_cached_scrape(cached_path, website_output_dir):
+            used_cache = True
+            
+            # Save URLs from cached link_results.txt to database
+            link_results_path = website_output_dir / "data-source" / "link_results.txt"
+            if link_results_path.exists():
+                try:
+                    with open(link_results_path, 'r', encoding='utf-8') as f:
+                        urls = [line.strip() for line in f if line.strip()]
+                    if urls:
+                        db.add_urls_to_website(dataset_id, website_index, urls)
+                        logger.info(f"Saved {len(urls)} URL(s) from cache to database for website {website_index}")
+                except Exception as e:
+                    logger.warning(f"Error saving cached URLs to database: {e}")
+        else:
+            logger.warning(f"Failed to copy cached scrape, will scrape fresh")
+            used_cache = False
+    
+    # Create progress callback using ProgressManager
+    callback = progress_manager.create_workflow_callback(
+        website_index=website_index,
+        website_url=website.url,
+        progress_start=progress_start,
+        progress_end=progress_end,
+        use_cache=used_cache
+    )
+    
+    # Create and run workflow
+    if not used_cache:
+        # Full workflow: scrape then embed
+        workflow = UnifiedWorkflow(
+            root_url=website.url,
+            max_depth=website.depth,
+            output_dir=str(website_output_dir),
+            db_path=db_path,
+            collection_name=collection_name,
+            google_api_key=google_api_key,
+            spider_api_key=spider_api_key,
+            progress_callback=callback,
+            verify_ssl=True,
+            max_concurrent=50
+        )
+        
+        await workflow.run()
+        
+        # Store in cache after successful scrape
+        store_scrape_in_cache(website_output_dir, website.url, website.depth, base_dir)
+        cleanup_empty_directories(website_output_dir, base_dir)
+    else:
+        # Cache hit: only run embedding phase
+        workflow = UnifiedWorkflow(
+            root_url=website.url,
+            max_depth=website.depth,
+            output_dir=str(website_output_dir),
+            db_path=db_path,
+            collection_name=collection_name,
+            google_api_key=google_api_key,
+            spider_api_key=spider_api_key,
+            progress_callback=callback,
+            verify_ssl=True,
+            max_concurrent=50
+        )
+        
+        # Initialize scraper paths (needed for embedding phase to find markdown files)
+        from Scraper.web_scraper_optimized import WebScraperOptimized
+        workflow.scraper = WebScraperOptimized(
+            root_url=website.url,
+            max_depth=website.depth,
+            verify_ssl=True,
+            spider_api_key=spider_api_key,
+            save_markdown=True,
+            scrape_directory=False,
+            download_files=False,
+            max_concurrent=50
+        )
+        workflow.scraper.markdown_dir = str(website_output_dir / "data-source" / "markdown_content")
+        workflow.scraper.raw_html_dir = str(website_output_dir / "data-source" / "raw_html")
+        
+        # Fetch favicon if it doesn't exist
+        await workflow._fetch_favicon()
+        
+        # Run only embedding phase (skip scraping)
+        await workflow._embedding_phase()
+    
+    # Save URLs from link_results.txt to database (if not already done via cache)
+    if not used_cache:
+        link_results_path = website_output_dir / "data-source" / "link_results.txt"
+        if link_results_path.exists():
+            try:
+                with open(link_results_path, 'r', encoding='utf-8') as f:
+                    urls = [line.strip() for line in f if line.strip()]
+                if urls:
+                    added_count = db.add_urls_to_website(dataset_id, website_index, urls)
+                    logger.info(f"Saved {added_count} URL(s) to database for website {website_index}")
+            except Exception as e:
+                logger.warning(f"Error saving URLs to database: {e}")
+        else:
+            # If link_results.txt doesn't exist, at least save the root URL
+            db.add_urls_to_website(dataset_id, website_index, [website.url])
+
+
+# Legacy wrapper for backward compatibility
+async def run_scraping_and_ingestion(
+    dataset_id: str, 
+    dataset_name: str, 
+    websites: List[WebsiteConfig], 
+    user_id: Optional[str] = None
+):
+    """
+    Legacy wrapper for process_websites.
+    
+    Converts the flat list of WebsiteConfig to the new format expected
+    by process_websites: List[Tuple[int, WebsiteConfig]].
+    """
+    # Convert to new format: List of (index, config) tuples
+    indexed_websites = [(idx, website) for idx, website in enumerate(websites)]
+    
+    await process_websites(
+        dataset_id=dataset_id,
+        dataset_name=dataset_name,
+        websites=indexed_websites,
+        user_id=user_id,
+        is_new_dataset=True
+    )
 
 
 @app.get("/")
@@ -710,8 +552,8 @@ async def create_dataset(
         progress=0.0
     )
     
-    # Create progress queue
-    progress_streams[dataset_id] = asyncio.Queue()
+    # Create progress manager for SSE streaming
+    progress_managers[dataset_id] = ProgressManager(dataset_id, db)
     
     # Start background task
     background_tasks.add_task(run_scraping_and_ingestion, dataset_id, request.name, request.websites, user_id)
@@ -766,11 +608,12 @@ async def stream_progress(
     # Verify user ownership
     verify_dataset_ownership(dataset, authenticated_user_id)
     
-    # Create queue if it doesn't exist (for resuming progress streams)
-    if dataset_id not in progress_streams:
-        progress_streams[dataset_id] = asyncio.Queue()
+    # Create progress manager if it doesn't exist (for resuming progress streams)
+    if dataset_id not in progress_managers:
+        progress_managers[dataset_id] = ProgressManager(dataset_id, db)
     
-    queue = progress_streams[dataset_id]
+    manager = progress_managers[dataset_id]
+    queue = manager.queue
     
     async def event_generator():
         try:
@@ -1427,297 +1270,25 @@ async def process_single_website(
 ):
     """
     Process a single website that was added to an existing dataset.
-    This runs the scraping and ingestion for just this one website.
-    """
-    queue = progress_streams.get(dataset_id)
-    if not queue:
-        return
     
-    try:
-        # Update website status to processing
-        db.update_website_status(dataset_id, website_index, status="processing", progress=0.0)
-        
-        await queue.put(ProgressUpdate(
-            dataset_id=dataset_id,
-            phase="scraping",
-            status="processing",
-            progress=0.0,
-            message=f"Starting processing for {website.url}...",
-            details={
-                "website_index": website_index,
-                "website_url": website.url,
-                "website_depth": website.depth,
-                "website_status": "processing"
-            }
-        ))
-        
-        # Get API keys from environment
-        google_api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
-        spider_api_key = os.getenv("SPIDER_API_KEY")
-        
-        # Determine base directory for this dataset (scraping directory)
-        base_dir = get_scraping_dir(user_id, dataset_id)
-        
-        # Determine output directory for this website
-        website_output_dir = base_dir / f"website_{website_index}"
-        
-        # Determine ChromaDB path (shared across all websites in dataset)
-        db_path = get_chroma_db_path()
-        collection_name = f"dataset_{dataset_id}_website_{website_index}"
-        
-        # Check cache first
-        cached_path = find_cached_scrape(website.url, website.depth, base_dir)
-        used_cache = False
-        
-        if cached_path:
-            logger.info(f"Using cached scrape for {website.url} (depth {website.depth})")
-            await queue.put(ProgressUpdate(
-                dataset_id=dataset_id,
-                phase="scraping",
-                status="processing",
-                progress=5.0,
-                message=f"Using cached data for {website.url}...",
-                details={
-                    "website_index": website_index,
-                    "website_url": website.url,
-                    "website_status": "processing",
-                    "from_cache": True
-                }
-            ))
-            
-            if copy_cached_scrape(cached_path, website_output_dir):
-                used_cache = True
-                await queue.put(ProgressUpdate(
-                    dataset_id=dataset_id,
-                    phase="scraping",
-                    status="completed",
-                    progress=35.0,
-                    message=f"Copied cached data for {website.url}",
-                    details={
-                        "website_index": website_index,
-                        "website_url": website.url,
-                        "website_status": "completed",
-                        "from_cache": True
-                    }
-                ))
-            else:
-                logger.warning(f"Failed to copy cached scrape, will scrape fresh")
-                used_cache = False
-        
-        # Create a queue for progress updates from this workflow
-        workflow_queue = asyncio.Queue()
-        
-        # Progress callback that forwards to queue
-        def progress_callback(update: Dict):
-            """Forward progress updates to queue."""
-            try:
-                workflow_queue.put_nowait(update)
-            except Exception as e:
-                logger.warning(f"Error queuing progress update: {e}", exc_info=True)
-        
-        # Task to monitor workflow progress and forward to main queue
-        async def monitor_workflow_progress():
-            """Monitor workflow progress and forward updates."""
-            ingestion_started = False
-            while True:
-                try:
-                    queue_size = workflow_queue.qsize()
-                    timeout = 0.01 if queue_size > 0 else 0.1
-                    try:
-                        update = await asyncio.wait_for(workflow_queue.get(), timeout=timeout)
-                    except asyncio.TimeoutError:
-                        continue
-                    
-                    phase = update.get("phase", "scraping")
-                    status = update.get("status", "processing")
-                    progress = update.get("progress", 0.0)
-                    message = update.get("message", "")
-                    details = update.get("details", {})
-                    
-                    # Track when ingestion phase starts
-                    if phase == "ingestion" and not ingestion_started:
-                        ingestion_started = True
-                        logger.info(f"Ingestion phase started for website {website_index} ({website.url})")
-                    
-                    # Scale progress: scraping 0-70%, ingestion 70-100%
-                    if used_cache and phase == "scraping":
-                        continue  # Skip scraping progress if using cache
-                    
-                    if phase == "ingestion":
-                        if used_cache:
-                            # When using cache, ingestion goes from 35% to 100%
-                            scaled_progress = 35.0 + ((progress - 70.0) / 30.0) * 65.0
-                        else:
-                            # When not using cache, ingestion goes from 70% to 100%
-                            scaled_progress = 70.0 + ((progress - 70.0) / 30.0) * 30.0
-                    else:
-                        # Scraping phase: scale from 0-70%
-                        scaled_progress = (progress / 100) * 70.0
-                    
-                    # When scraping phase completes, keep status as "processing" since embedding is still pending
-                    if phase == "scraping" and status == "completed":
-                        website_status = "processing"
-                    else:
-                        website_status = status if phase == "scraping" else details.get("website_status", "processing")
-                    
-                    details.update({
-                        "website_index": website_index,
-                        "website_url": website.url,
-                        "website_status": website_status,
-                        "progress_pct": scaled_progress
-                    })
-                    
-                    progress_update_obj = ProgressUpdate(
-                        dataset_id=dataset_id,
-                        phase=phase,
-                        status=status,
-                        progress=scaled_progress,
-                        message=message,
-                        details=details
-                    )
-                    
-                    await queue.put(progress_update_obj)
-                    
-                    # Update website-specific progress
-                    db.update_website_status(
-                        dataset_id,
-                        website_index,
-                        status=status,
-                        progress=min(100.0, scaled_progress)
-                    )
-                    
-                except Exception as e:
-                    logger.error(f"Error in workflow progress monitor: {e}")
-                    break
-        
-        # Start monitoring task
-        monitor_task = asyncio.create_task(monitor_workflow_progress())
-        
-        try:
-            if not used_cache:
-                # Create unified workflow and scrape
-                workflow = UnifiedWorkflow(
-                    root_url=website.url,
-                    max_depth=website.depth,
-                    output_dir=str(website_output_dir),
-                    db_path=db_path,
-                    collection_name=collection_name,
-                    google_api_key=google_api_key,
-                    spider_api_key=spider_api_key,
-                    progress_callback=progress_callback,
-                    verify_ssl=True,
-                    max_concurrent=50
-                )
-                
-                # Run unified workflow (scrapes and ingests)
-                await workflow.run()
-                
-                # Store in cache after successful scrape
-                store_scrape_in_cache(website_output_dir, website.url, website.depth, base_dir)
-                # Clean up empty directories after moving to cache
-                cleanup_empty_directories(website_output_dir, base_dir)
-            else:
-                # Only run ingestion phase if we used cache
-                workflow = UnifiedWorkflow(
-                    root_url=website.url,
-                    max_depth=website.depth,
-                    output_dir=str(website_output_dir),
-                    db_path=db_path,
-                    collection_name=collection_name,
-                    google_api_key=google_api_key,
-                    spider_api_key=spider_api_key,
-                    progress_callback=progress_callback,
-                    verify_ssl=True,
-                    max_concurrent=50
-                )
-                
-                # Initialize scraper paths (needed for ingestion phase)
-                from Scraper.web_scraper_optimized import WebScraperOptimized
-                workflow.scraper = WebScraperOptimized(
-                    root_url=website.url,
-                    max_depth=website.depth,
-                    verify_ssl=True,
-                    spider_api_key=spider_api_key,
-                    save_markdown=True,
-                    scrape_directory=False,
-                    download_files=False,
-                    max_concurrent=50
-                )
-                workflow.scraper.markdown_dir = str(website_output_dir / "data-source" / "markdown_content")
-                workflow.scraper.raw_html_dir = str(website_output_dir / "data-source" / "raw_html")
-                
-                # Fetch favicon if it doesn't exist
-                await workflow._fetch_favicon()
-                
-                # Run only ingestion phase (skip scraping)
-                await workflow._ingestion_phase()
-        finally:
-            # Wait for all queued updates to be processed before cancelling monitor
-            max_wait_time = 5.0
-            wait_interval = 0.1
-            waited = 0.0
-            
-            while workflow_queue.qsize() > 0 and waited < max_wait_time:
-                await asyncio.sleep(wait_interval)
-                waited += wait_interval
-            
-            if workflow_queue.qsize() > 0:
-                logger.warning(f"Monitor task cancelled with {workflow_queue.qsize()} updates still in queue")
-            
-            # Cancel monitoring task
-            monitor_task.cancel()
-            try:
-                await monitor_task
-            except asyncio.CancelledError:
-                pass
-        
-        # Save URLs from link_results.txt to database
-        link_results_path = website_output_dir / "data-source" / "link_results.txt"
-        if link_results_path.exists():
-            try:
-                with open(link_results_path, 'r', encoding='utf-8') as f:
-                    urls = [line.strip() for line in f if line.strip()]
-                if urls:
-                    added_count = db.add_urls_to_website(dataset_id, website_index, urls)
-                    logger.info(f"Saved {added_count} URL(s) to database for website {website_index}")
-            except Exception as e:
-                logger.warning(f"Error saving URLs to database: {e}")
-        else:
-            # If link_results.txt doesn't exist, at least save the root URL
-            db.add_urls_to_website(dataset_id, website_index, [website.url])
-        
-        # Update website status
-        db.update_website_status(dataset_id, website_index, status="completed", progress=100.0)
-        
-        await queue.put(ProgressUpdate(
-            dataset_id=dataset_id,
-            phase="scraping",
-            status="processing",
-            progress=100.0,
-            message=f"Completed website: {website.url}",
-            details={
-                "website_index": website_index,
-                "website_url": website.url,
-                "website_status": "completed"
-            }
-        ))
-        
-    except Exception as e:
-        error_msg = f"Error processing {website.url}: {str(e)}"
-        db.update_website_status(dataset_id, website_index, status="failed", error=str(e))
-        
-        await queue.put(ProgressUpdate(
-            dataset_id=dataset_id,
-            phase="scraping",
-            status="failed",
-            progress=0.0,
-            message=error_msg,
-            details={
-                "website_index": website_index,
-                "website_url": website.url,
-                "error": str(e)
-            }
-        ))
+    This is a convenience wrapper that delegates to process_websites
+    for processing a single website.
+    """
+    # Ensure progress manager exists
+    if dataset_id not in progress_managers:
+        progress_managers[dataset_id] = ProgressManager(dataset_id, db)
+    
+    # Update website status to processing
+    db.update_website_status(dataset_id, website_index, status="processing", progress=0.0)
+    
+    # Use the unified processing function with a single website
+    await process_websites(
+        dataset_id=dataset_id,
+        dataset_name=dataset_name,
+        websites=[(website_index, website)],
+        user_id=user_id,
+        is_new_dataset=False  # Don't update overall dataset status
+    )
 
 
 @app.delete("/api/datasets/{dataset_id}")
@@ -1744,9 +1315,9 @@ async def delete_dataset(dataset_id: str, user_id: str = Depends(require_user_id
             except Exception as e:
                 logger.warning(f"Error deleting dataset directory {dataset_dir}: {e}")
         
-        # Clean up progress stream if exists
-        if dataset_id in progress_streams:
-            del progress_streams[dataset_id]
+        # Clean up progress manager if exists
+        if dataset_id in progress_managers:
+            del progress_managers[dataset_id]
         
         # Delete from database
         deleted = db.delete_dataset(dataset_id)
@@ -1906,13 +1477,58 @@ Generate only the title, nothing else. The title should be suitable for a chat h
     return None
 
 
+# Distance threshold for relevance - documents with distance > this are considered too dissimilar
+# Lower distance = more similar. Typical good matches are < 0.30, mediocre matches 0.30-0.35
+RELEVANCE_DISTANCE_THRESHOLD = 0.35
+
+
+def filter_by_distance_threshold(
+    documents: List[str],
+    metadatas: List[Dict],
+    distances: List[float],
+    threshold: float = RELEVANCE_DISTANCE_THRESHOLD
+) -> Tuple[List[str], List[Dict], List[float]]:
+    """
+    Pre-filter documents that exceed the distance threshold (too dissimilar).
+    
+    Args:
+        documents: List of retrieved document chunks
+        metadatas: List of metadata dictionaries for each document
+        distances: List of distance scores for each document
+        threshold: Maximum distance to consider a document potentially relevant
+    
+    Returns:
+        Tuple of (filtered_documents, filtered_metadatas, filtered_distances)
+    """
+    if not distances or len(distances) != len(documents):
+        return documents, metadatas, distances
+    
+    filtered_docs = []
+    filtered_metas = []
+    filtered_dists = []
+    
+    for doc, meta, dist in zip(documents, metadatas, distances):
+        if dist <= threshold:
+            filtered_docs.append(doc)
+            filtered_metas.append(meta)
+            filtered_dists.append(dist)
+    
+    if filtered_docs:
+        logger.info(f"Distance threshold filter: kept {len(filtered_docs)}/{len(documents)} documents (threshold={threshold})")
+    else:
+        logger.warning(f"Distance threshold filter: ALL {len(documents)} documents exceeded threshold {threshold} (distances: {distances[:5]}...)")
+    
+    return filtered_docs, filtered_metas, filtered_dists
+
+
 def filter_relevant_sources(
     question: str,
     documents: List[str],
     metadatas: List[Dict],
     distances: List[float],
     google_api_key: str,
-    min_relevant: int = 2
+    min_relevant: int = 2,
+    allow_empty: bool = False
 ) -> Tuple[List[str], List[Dict], List[float]]:
     """
     Filter out irrelevant sources using an LLM agent.
@@ -1923,13 +1539,17 @@ def filter_relevant_sources(
         metadatas: List of metadata dictionaries for each document
         distances: List of distance scores for each document
         google_api_key: Google API key for LLM
-        min_relevant: Minimum number of sources to keep (even if all seem irrelevant)
+        min_relevant: Minimum number of sources to keep (used as guidance, not forced)
+        allow_empty: If True, allow returning empty results when nothing is relevant
     
     Returns:
         Tuple of (filtered_documents, filtered_metadatas, filtered_distances)
     """
-    if not documents or len(documents) <= min_relevant:
-        # If we have few sources, keep them all
+    if not documents:
+        return documents, metadatas, distances
+    
+    # If we have very few sources, let the LLM still decide relevance
+    if len(documents) <= min_relevant and not allow_empty:
         return documents, metadatas, distances
     
     try:
@@ -1956,20 +1576,22 @@ def filter_relevant_sources(
         
         sources_text = "\n\n".join(source_summaries)
         
-        # Create filtering prompt
+        # Create filtering prompt - updated to allow empty results
         filter_prompt = ChatPromptTemplate.from_messages([
-            ("system", """You are a source relevance filter. Your task is to identify which sources are relevant to answering a given question.
+            ("system", """You are a strict source relevance filter. Your task is to identify which sources are ACTUALLY relevant to answering a given question.
 
 Analyze each source and determine if it contains information that could help answer the question. Consider:
-- Direct relevance: Does the source directly address the question?
+- Direct relevance: Does the source directly address the question or topic?
 - Partial relevance: Does the source contain related information that could be useful?
 - Irrelevance: Is the source completely unrelated to the question?
 
-Return a JSON object with a "relevant_indices" array containing the 1-based indices of relevant sources (e.g., [1, 2, 4] means sources 1, 2, and 4 are relevant).
+Return a JSON object with a "relevant_indices" array containing the 1-based indices of relevant sources.
 
-IMPORTANT: 
-- Be conservative - if a source might be useful, include it
-- Always include at least {min_relevant} sources if available
+CRITICAL RULES:
+- ONLY include sources that are genuinely relevant to the question
+- If NO sources are relevant to the question, return an EMPTY array: {{"relevant_indices": []}}
+- Do NOT include irrelevant sources just to meet a minimum count
+- Be honest - if the sources don't contain the requested information, return empty
 - Return only valid JSON, no additional text"""),
             ("human", """Question: {question}
 
@@ -1979,7 +1601,7 @@ Sources to evaluate:
 Return a JSON object with this exact format:
 {{"relevant_indices": [1, 2, 3]}}
 
-Where the numbers are the 1-based indices of relevant sources.""")
+Where the numbers are the 1-based indices of ONLY the relevant sources. Return {{"relevant_indices": []}} if none are relevant.""")
         ])
         
         # Create the chain with JSON output parser
@@ -1989,38 +1611,40 @@ Where the numbers are the 1-based indices of relevant sources.""")
         # Get filtering decision
         result = filter_chain.invoke({
             "question": question,
-            "sources": sources_text,
-            "min_relevant": str(min_relevant)  # Convert to string for template formatting
+            "sources": sources_text
         })
         
         # Extract relevant indices (convert from 1-based to 0-based)
         relevant_indices_1based = result.get("relevant_indices", [])
+        
         if not relevant_indices_1based:
-            # Fallback: keep top sources by distance
-            logger.warning("Filter agent returned no relevant sources, keeping top sources by distance")
-            num_to_keep = max(min_relevant, len(documents) // 2)
-            relevant_indices_0based = list(range(min(num_to_keep, len(documents))))
+            if allow_empty:
+                # Allow returning empty results when nothing is relevant
+                logger.info("Filter agent found NO relevant sources - returning empty (allow_empty=True)")
+                return [], [], []
+            else:
+                # Fallback: keep top sources by distance but warn
+                logger.warning("Filter agent returned no relevant sources, keeping top sources by distance (allow_empty=False)")
+                num_to_keep = min(min_relevant, len(documents))
+                if distances and len(distances) == len(documents):
+                    sorted_indices = sorted(range(len(documents)), key=lambda i: distances[i])
+                    relevant_indices_0based = sorted_indices[:num_to_keep]
+                else:
+                    relevant_indices_0based = list(range(num_to_keep))
         else:
             # Convert 1-based to 0-based indices and filter out invalid ones
             relevant_indices_0based = [
                 idx - 1 for idx in relevant_indices_1based 
                 if 1 <= idx <= len(documents)
             ]
-            # Ensure we have at least min_relevant sources
-            if len(relevant_indices_0based) < min_relevant:
-                # Add top sources by distance to meet minimum
-                if distances and len(distances) == len(documents):
-                    sorted_indices = sorted(range(len(documents)), key=lambda i: distances[i])
-                    for idx in sorted_indices:
-                        if idx not in relevant_indices_0based:
-                            relevant_indices_0based.append(idx)
-                            if len(relevant_indices_0based) >= min_relevant:
-                                break
         
         # Filter documents, metadatas, and distances
-        filtered_documents = [documents[i] for i in relevant_indices_0based]
-        filtered_metadatas = [metadatas[i] for i in relevant_indices_0based]
-        filtered_distances = [distances[i] for i in relevant_indices_0based] if distances else []
+        if relevant_indices_0based:
+            filtered_documents = [documents[i] for i in relevant_indices_0based]
+            filtered_metadatas = [metadatas[i] for i in relevant_indices_0based]
+            filtered_distances = [distances[i] for i in relevant_indices_0based] if distances else []
+        else:
+            filtered_documents, filtered_metadatas, filtered_distances = [], [], []
         
         logger.info(f"Filtered {len(documents)} sources down to {len(filtered_documents)} relevant sources")
         
@@ -2292,6 +1916,73 @@ def search_with_tavily(query: str) -> Tuple[List[Dict], str]:
         return [], ""
 
 
+def format_conversation_history(messages: List[Dict], max_messages: int = 6, max_chars_per_response: int = 500) -> str:
+    """
+    Format conversation history for inclusion in the LLM prompt.
+    
+    IMPORTANT: This only includes questions and brief answer summaries.
+    It explicitly EXCLUDES retrieved context/sources to prevent the LLM from
+    treating historical responses as citable sources.
+    
+    Args:
+        messages: List of message dictionaries with 'role' and 'content' keys
+        max_messages: Maximum number of recent messages to include (default: 6 = 3 exchanges)
+        max_chars_per_response: Maximum characters for assistant responses (default: 500)
+        
+    Returns:
+        Formatted string of conversation history (questions and brief answers only)
+    """
+    if not messages:
+        return ""
+    
+    # Take the most recent messages
+    recent_messages = messages[-max_messages:] if len(messages) > max_messages else messages
+    
+    history_parts = []
+    for msg in recent_messages:
+        role = msg.get('role', 'unknown')
+        content = msg.get('content', '')
+        
+        if role == 'user':
+            # Keep user questions as-is (they're usually short)
+            # But still truncate if extremely long
+            if len(content) > 300:
+                content = content[:300] + "..."
+            history_parts.append(f"User: {content}")
+            
+        elif role == 'assistant':
+            # For assistant responses, aggressively strip to just the answer
+            # Remove sources section
+            for separator in ['---\n\n## Sources', '## Sources', '\n\n---\n\n', '**Sources:**']:
+                if separator in content:
+                    content = content.split(separator)[0].strip()
+            
+            # Remove citation brackets to prevent confusion (e.g., [1], [2, 3])
+            content = re.sub(r'\[\d+(?:,\s*\d+)*\]', '', content)
+            
+            # Remove any remaining markdown headers that might look like source references
+            content = re.sub(r'^#+\s+.*$', '', content, flags=re.MULTILINE)
+            
+            # Clean up extra whitespace
+            content = re.sub(r'\n{3,}', '\n\n', content).strip()
+            
+            # Truncate to keep history concise
+            if len(content) > max_chars_per_response:
+                # Try to truncate at a sentence boundary
+                truncated = content[:max_chars_per_response]
+                last_period = truncated.rfind('.')
+                last_newline = truncated.rfind('\n')
+                break_point = max(last_period, last_newline)
+                if break_point > max_chars_per_response // 2:
+                    content = truncated[:break_point + 1] + "..."
+                else:
+                    content = truncated + "..."
+            
+            history_parts.append(f"Assistant: {content}")
+    
+    return "\n\n".join(history_parts)
+
+
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat_with_datasets(
     request: ChatRequest,
@@ -2313,6 +2004,20 @@ async def chat_with_datasets(
         # Preprocess query (remove typos, normalize)
         processed_query = preprocess_query(request.message)
         logger.info(f"Original query: '{request.message}' -> Processed: '{processed_query}'")
+        
+        # Fetch conversation history if session_id is provided
+        conversation_history = ""
+        if request.session_id:
+            try:
+                session = db.get_chat_session(request.session_id, user_id)
+                if session and session.get('messages'):
+                    # Format conversation history (exclude the current message which hasn't been saved yet)
+                    conversation_history = format_conversation_history(session['messages'])
+                    if conversation_history:
+                        logger.info(f"Loaded {len(session['messages'])} messages from conversation history")
+            except Exception as e:
+                logger.warning(f"Failed to load conversation history: {e}")
+                # Continue without history - not a critical error
         
         # Expand query for better retrieval (optional - can be disabled for faster responses)
         use_query_expansion = os.getenv("ENABLE_QUERY_EXPANSION", "true").lower() == "true"
@@ -2463,13 +2168,22 @@ async def chat_with_datasets(
                 "distance": all_distances[i] if all_distances and i < len(all_distances) else None
             })
         
-        # Filter out irrelevant sources using an agent before generating response
-        # When dataset_only mode, be more lenient and keep more sources
+        # Step 1: Apply distance threshold filter to remove clearly irrelevant documents
+        # This is a fast pre-filter before the more expensive LLM-based filtering
+        all_documents, all_metadatas, all_distances = filter_by_distance_threshold(
+            all_documents, all_metadatas, all_distances,
+            threshold=RELEVANCE_DISTANCE_THRESHOLD
+        )
+        
+        # Step 2: Filter out irrelevant sources using an LLM agent
+        # When dataset_only mode, be more lenient
         if request.dataset_only:
-            min_sources_to_keep = min(5, len(all_documents))  # Keep at least 5 sources in dataset-only mode
+            min_sources_to_keep = min(3, len(all_documents))
+            allow_empty_results = False  # In dataset-only mode, try to return something
             logger.info(f"Dataset-only mode: keeping at least {min_sources_to_keep} sources")
         else:
-            min_sources_to_keep = min(2, len(all_documents))  # Keep at least 2 sources, or all if fewer
+            min_sources_to_keep = 2
+            allow_empty_results = True  # Allow returning nothing if no sources are relevant
         
         all_documents, all_metadatas, all_distances = filter_relevant_sources(
             question=request.message,
@@ -2477,8 +2191,12 @@ async def chat_with_datasets(
             metadatas=all_metadatas,
             distances=all_distances if all_distances else [],
             google_api_key=google_api_key,
-            min_relevant=min_sources_to_keep
+            min_relevant=min_sources_to_keep,
+            allow_empty=allow_empty_results
         )
+        
+        # Check if we have no relevant sources after filtering
+        no_relevant_sources = len(all_documents) == 0
         
         # Capture filtered documents (for logging)
         filtered_documents_for_log = []
@@ -2500,7 +2218,12 @@ async def chat_with_datasets(
             
             context_parts.append(f"[Source {source_num}: {title} ({source_url})]\n{doc}")
         
-        context = "\n\n---\n\n".join(context_parts)
+        if context_parts:
+            context = "\n\n---\n\n".join(context_parts)
+        else:
+            # No relevant sources found - set empty context
+            context = "[NO RELEVANT SOURCES FOUND IN KNOWLEDGE BASE]"
+            logger.info("No relevant sources found after filtering - context will be empty")
         
         # Initialize LLM for generating responses
         llm = ChatGoogleGenerativeAI(
@@ -2510,45 +2233,69 @@ async def chat_with_datasets(
         )
         
         # Initialize prompt template with inline citation instructions
-        prompt_template = ChatPromptTemplate.from_messages([
-            ("system", """You are a helpful assistant that answers questions based on the provided context from a knowledge base.
+        # Include conversation history section if available
+        system_prompt = """You are a helpful assistant that answers questions based on the provided context from a knowledge base.
             
-Use only the information provided in the context to answer questions. If the context doesn't contain enough information to answer the question, say so clearly.
+Use ONLY the information provided in the "Context from knowledge base" section to answer questions. If the context doesn't contain enough information to answer the question, you MUST say clearly: "I don't have information about this topic in the knowledge base."
 
-IMPORTANT: When referencing information from sources in your answer, you MUST use inline citations with the format [N] where N is the source number (e.g., [1], [2], [3]). 
-- If you reference information from a single source, use [N] after that information.
-- If you reference information that comes from multiple sources, use [N, M] (comma-separated within the same brackets) to indicate all relevant sources. For example: [1, 2] or [1, 2, 3].
-- Always use square brackets with numbers as the delimiter for citations. Use commas to separate multiple source numbers within the same brackets.
-- Place citations immediately after the information you're referencing.
-- Ensure that the citations are always correect and match the referenced sources
+CRITICAL RULES FOR CITATIONS:
+- You can ONLY cite numbered sources from the "Context from knowledge base" section (e.g., [Source 1], [Source 2])
+- NEVER cite or reference information from the conversation history - that is only for understanding follow-up questions
+- When referencing information, use inline citations with format [N] where N is the source number
+- If information comes from multiple sources, use [N, M] format (e.g., [1, 2])
+- If NO relevant sources are provided, do NOT make up information or citations
 
-Be as detailed as possible, use markdown formatting to make the answer more readable."""),
-            ("human", """Context from knowledge base:
+CONVERSATION HISTORY (if provided):
+- Use conversation history ONLY to understand what "it", "that", "this" refers to in follow-up questions
+- Do NOT use conversation history as a citable source of information
+- Do NOT answer based on information that was in previous responses but not in current sources
+
+Be as detailed as possible, use markdown formatting to make the answer more readable."""
+        
+        # Build human message with optional conversation history
+        if conversation_history:
+            human_template = """Previous conversation:
+{history}
+
+---
+
+Context from knowledge base:
+{context}
+
+Current question: {question}
+
+Answer:"""
+        else:
+            human_template = """Context from knowledge base:
 {context}
 
 Question: {question}
 
-Answer:""")
+Answer:"""
+        
+        prompt_template = ChatPromptTemplate.from_messages([
+            ("system", system_prompt),
+            ("human", human_template)
         ])
         
         # Create the chain
         chain = prompt_template | llm | StrOutputParser()
         
         # Build the full prompt structure for logging
-        system_message = """You are a helpful assistant that answers questions based on the provided context from a knowledge base.
-            
-Use only the information provided in the context to answer questions. If the context doesn't contain enough information to answer the question, say so clearly.
+        if conversation_history:
+            human_message_for_log = f"""Previous conversation:
+{conversation_history}
 
-IMPORTANT: When referencing information from sources in your answer, you MUST use inline citations with the format [N] where N is the source number (e.g., [1], [2], [3]). 
-- If you reference information from a single source, use [N] after that information.
-- If you reference information that comes from multiple sources, use [N, M] (comma-separated within the same brackets) to indicate all relevant sources. For example: [1, 2] or [1, 2, 3].
-- Always use square brackets with numbers as the delimiter for citations. Use commas to separate multiple source numbers within the same brackets.
-- Place citations immediately after the information you're referencing.
-- Ensure that the citations are always correect and match the referenced sources
+---
 
-Be as detailed as possible, use markdown formatting to make the answer more readable."""
-        
-        human_message = f"""Context from knowledge base:
+Context from knowledge base:
+{context}
+
+Current question: {request.message}
+
+Answer:"""
+        else:
+            human_message_for_log = f"""Context from knowledge base:
 {context}
 
 Question: {request.message}
@@ -2556,15 +2303,20 @@ Question: {request.message}
 Answer:"""
         
         llm_prompt_for_log = {
-            "system": system_message,
-            "human": human_message
+            "system": system_prompt,
+            "human": human_message_for_log,
+            "conversation_history_included": bool(conversation_history)
         }
         
-        # Generate answer using LLM
-        answer = chain.invoke({
+        # Generate answer using LLM (include history if available)
+        invoke_params = {
             "context": context,
             "question": request.message
-        })
+        }
+        if conversation_history:
+            invoke_params["history"] = conversation_history
+            
+        answer = chain.invoke(invoke_params)
         
         # Capture the raw LLM response before sources are appended (for logging)
         raw_llm_response = answer
@@ -2596,8 +2348,7 @@ Answer:"""
                 context = numbered_tavily_context
                 
                 # Update prompt to indicate we have web search results only
-                enhanced_prompt_template = ChatPromptTemplate.from_messages([
-                    ("system", """You are a helpful assistant that answers questions based on the provided context from web search results.
+                tavily_system_prompt = """You are a helpful assistant that answers questions based on the provided context from web search results.
                     
 Use the information provided in the context to answer questions. The context comes from web search results.
 
@@ -2608,27 +2359,58 @@ IMPORTANT: When referencing information from sources in your answer, you MUST us
 - Place citations immediately after the information you're referencing.
 - Ensure that the citations are always correct and match the referenced sources
 
-Be as detailed as possible, use markdown formatting to make the answer more readable."""),
-                    ("human", """Context from web search:
+Be as detailed as possible, use markdown formatting to make the answer more readable.
+
+If there is conversation history provided, use it to understand the context of follow-up questions."""
+                
+                # Build human message with optional conversation history for Tavily
+                if conversation_history:
+                    tavily_human_template = """Previous conversation:
+{history}
+
+---
+
+Context from web search:
+{context}
+
+Current question: {question}
+
+Answer:"""
+                else:
+                    tavily_human_template = """Context from web search:
 {context}
 
 Question: {question}
 
-Answer:""")
+Answer:"""
+                
+                enhanced_prompt_template = ChatPromptTemplate.from_messages([
+                    ("system", tavily_system_prompt),
+                    ("human", tavily_human_template)
                 ])
                 
-                # Regenerate answer with ONLY Tavily context
+                # Regenerate answer with ONLY Tavily context (include history if available)
                 enhanced_chain = enhanced_prompt_template | llm | StrOutputParser()
-                answer = enhanced_chain.invoke({
+                tavily_invoke_params = {
                     "context": context,
                     "question": request.message
-                })
+                }
+                if conversation_history:
+                    tavily_invoke_params["history"] = conversation_history
+                    
+                answer = enhanced_chain.invoke(tavily_invoke_params)
                 
                 # Update raw response and prompt for logging
                 raw_llm_response = answer
+                if conversation_history:
+                    tavily_human_for_log = f"Previous conversation:\n{conversation_history}\n\n---\n\nContext from web search:\n{context}\n\nCurrent question: {request.message}\n\nAnswer:"
+                else:
+                    tavily_human_for_log = f"Context from web search:\n{context}\n\nQuestion: {request.message}\n\nAnswer:"
+                    
                 llm_prompt_for_log = {
-                    "system": "You are a helpful assistant that answers questions based on the provided context from web search results.\n\nUse the information provided in the context to answer questions. The context comes from web search results.\n\nIMPORTANT: When referencing information from sources in your answer, you MUST use inline citations with the format [N] where N is the source number (e.g., [1], [2], [3]). \n- If you reference information from a single source, use [N] after that information.\n- If you reference information that comes from multiple sources, use [N, M] (comma-separated within the same brackets) to indicate all relevant sources. For example: [1, 2] or [1, 2, 3].\n- Always use square brackets with numbers as the delimiter for citations. Use commas to separate multiple source numbers within the same brackets.\n- Place citations immediately after the information you're referencing.\n- Ensure that the citations are always correct and match the referenced sources\n\nBe as detailed as possible, use markdown formatting to make the answer more readable.",
-                    "human": f"Context from web search:\n{context}\n\nQuestion: {request.message}\n\nAnswer:"
+                    "system": tavily_system_prompt,
+                    "human": tavily_human_for_log,
+                    "conversation_history_included": bool(conversation_history)
                 }
                 logger.info("Regenerated answer with ONLY Tavily search results (vector DB context removed)")
         

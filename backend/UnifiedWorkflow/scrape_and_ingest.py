@@ -5,6 +5,12 @@ This script combines web scraping and ChromaDB ingestion into a single workflow
 with straightforward progress streaming. Progress updates are sent directly from
 the operations rather than being monitored indirectly.
 
+Progress phases (standardized names):
+- "scraping" (0-70%): Fetching and processing web pages
+- "embedding" (70-100%): Converting content to embeddings and storing in ChromaDB
+- "complete": Workflow finished successfully
+- "error": Workflow failed
+
 Usage:
     python scrape_and_ingest.py --root-url <url> --max-depth <depth> --output-dir <dir> --db-path <path>
 """
@@ -35,6 +41,18 @@ from Scraper.web_scraper_optimized import WebScraperOptimized
 from DatabaseIngestion.ingest_to_chromadb import ChromaDBIngester, MarkdownParser
 
 logger = logging.getLogger(__name__)
+
+# Phase constants for standardized naming
+PHASE_SCRAPING = "scraping"
+PHASE_EMBEDDING = "embedding"  # Was "ingestion" - renamed for clarity
+PHASE_COMPLETE = "complete"
+PHASE_ERROR = "error"
+
+# Status constants
+STATUS_PENDING = "pending"
+STATUS_PROCESSING = "processing"
+STATUS_COMPLETED = "completed"
+STATUS_FAILED = "failed"
 
 
 class UnifiedWorkflow:
@@ -91,12 +109,21 @@ class UnifiedWorkflow:
         self.ingester = None
         
     def _send_progress(self, phase: str, status: str, progress: float, message: str, details: Optional[Dict] = None):
-        """Send progress update via callback."""
+        """
+        Send progress update via callback.
+        
+        Args:
+            phase: One of PHASE_SCRAPING, PHASE_EMBEDDING, PHASE_COMPLETE, PHASE_ERROR
+            status: One of STATUS_PENDING, STATUS_PROCESSING, STATUS_COMPLETED, STATUS_FAILED
+            progress: Progress percentage (0-100)
+            message: Human-readable status message
+            details: Additional details dict
+        """
         if self.progress_callback:
             update = {
-                "phase": phase,  # 'scraping' or 'ingestion'
-                "status": status,  # 'pending', 'processing', 'completed', 'failed'
-                "progress": progress,  # 0-100
+                "phase": phase,
+                "status": status,
+                "progress": progress,
                 "message": message,
                 "details": details or {}
             }
@@ -107,18 +134,22 @@ class UnifiedWorkflow:
     
     async def run(self):
         """
-        Run the unified workflow: scrape then ingest.
+        Run the unified workflow: scrape then embed.
+        
+        Phases:
+        1. Scraping (0-70%): Fetch and process web pages
+        2. Embedding (70-100%): Convert to embeddings and store in ChromaDB
         """
         try:
             # Phase 1: Scraping (0-70% of progress)
             await self._scrape_phase()
             
-            # Phase 2: Ingestion (70-100% of progress)
-            await self._ingestion_phase()
+            # Phase 2: Embedding (70-100% of progress)
+            await self._embedding_phase()
             
             self._send_progress(
-                phase="complete",
-                status="completed",
+                phase=PHASE_COMPLETE,
+                status=STATUS_COMPLETED,
                 progress=100.0,
                 message="Workflow completed successfully!"
             )
@@ -127,8 +158,8 @@ class UnifiedWorkflow:
             error_msg = f"Workflow failed: {str(e)}"
             logger.error(error_msg, exc_info=True)
             self._send_progress(
-                phase="error",
-                status="failed",
+                phase=PHASE_ERROR,
+                status=STATUS_FAILED,
                 progress=0.0,
                 message=error_msg,
                 details={"error": str(e)}
@@ -136,10 +167,10 @@ class UnifiedWorkflow:
             raise
     
     async def _scrape_phase(self):
-        """Phase 1: Scrape the website."""
+        """Phase 1: Scrape the website (0-70% of progress)."""
         self._send_progress(
-            phase="scraping",
-            status="processing",
+            phase=PHASE_SCRAPING,
+            status=STATUS_PROCESSING,
             progress=0.0,
             message=f"Starting to scrape {self.root_url}..."
         )
@@ -192,8 +223,8 @@ class UnifiedWorkflow:
             processed = final_stats['process_phase']['urls_processed']
             
             self._send_progress(
-                phase="scraping",
-                status="completed",
+                phase=PHASE_SCRAPING,
+                status=STATUS_COMPLETED,
                 progress=70.0,
                 message=f"Scraping complete! Fetched {fetched} URLs, processed {processed} pages. Starting embedding...",
                 details={
@@ -246,8 +277,8 @@ class UnifiedWorkflow:
                         progress_pct = min(35, (fetched / max(total_work, fetched)) * 35)
                     
                     self._send_progress(
-                        phase="scraping",
-                        status="processing",
+                        phase=PHASE_SCRAPING,
+                        status=STATUS_PROCESSING,
                         progress=progress_pct,
                         message=f"Fetched {fetched} URLs, processed {processed} pages",
                         details={
@@ -462,11 +493,11 @@ class UnifiedWorkflow:
             logger.warning(f"Error fetching favicon: {e}")
             # Don't fail the entire workflow if favicon fetch fails
     
-    async def _ingestion_phase(self):
-        """Phase 2: Ingest markdown files into ChromaDB."""
+    async def _embedding_phase(self):
+        """Phase 2: Embed markdown files into ChromaDB (70-100% of progress)."""
         self._send_progress(
-            phase="ingestion",
-            status="processing",
+            phase=PHASE_EMBEDDING,
+            status=STATUS_PROCESSING,
             progress=70.0,
             message="Starting embedding phase..."
         )
@@ -482,8 +513,8 @@ class UnifiedWorkflow:
         markdown_dir = self.scraper.markdown_dir
         if not os.path.exists(markdown_dir):
             self._send_progress(
-                phase="ingestion",
-                status="completed",
+                phase=PHASE_EMBEDDING,
+                status=STATUS_COMPLETED,
                 progress=100.0,
                 message="No markdown files found to embed"
             )
@@ -494,21 +525,21 @@ class UnifiedWorkflow:
         
         if total_files == 0:
             self._send_progress(
-                phase="ingestion",
-                status="completed",
+                phase=PHASE_EMBEDDING,
+                status=STATUS_COMPLETED,
                 progress=100.0,
                 message="No markdown files found to embed"
             )
             return
         
         self._send_progress(
-            phase="ingestion",
-            status="processing",
+            phase=PHASE_EMBEDDING,
+            status=STATUS_PROCESSING,
             progress=70.0,
             message=f"Found {total_files} markdown files. Starting embedding..."
         )
         
-        # Ingest files one by one with progress updates
+        # Embed files one by one with progress updates
         processed_files = 0
         total_chunks = 0
         
@@ -524,16 +555,17 @@ class UnifiedWorkflow:
                 processed_files += 1
                 total_chunks += chunks_added
                 
-                # Progress: 70-100% (ingestion phase)
+                # Progress: 70-100% (embedding phase)
                 progress = 70.0 + (processed_files / total_files) * 30.0
                 
                 self._send_progress(
-                    phase="ingestion",
-                    status="processing",
+                    phase=PHASE_EMBEDDING,
+                    status=STATUS_PROCESSING,
                     progress=progress,
-                    message=f"Embedding file {processed_files}/{total_files}: {file_path.name} ({chunks_added} chunk{'s' if chunks_added != 1 else ''})",
+                    message=f"Embedding documents ({processed_files}/{total_files})",
                     details={
                         "file": str(file_path),
+                        "file_name": file_path.name,
                         "chunks_added": chunks_added,
                         "processed": processed_files,
                         "total": total_files,
@@ -543,10 +575,10 @@ class UnifiedWorkflow:
                 
                 # Yield to event loop to allow progress updates to be processed
                 # This prevents all updates from being queued at once
-                await asyncio.sleep(0.001)  # 10ms delay allows monitor task to process updates
+                await asyncio.sleep(0.001)  # 1ms delay allows monitor task to process updates
                 
             except Exception as e:
-                logger.error(f"Error ingesting {file_path}: {e}")
+                logger.error(f"Error embedding {file_path}: {e}")
                 # Continue with other files
                 continue
         
@@ -554,8 +586,8 @@ class UnifiedWorkflow:
         collection_info = self.ingester.get_collection_info()
         
         self._send_progress(
-            phase="ingestion",
-            status="completed",
+            phase=PHASE_EMBEDDING,
+            status=STATUS_COMPLETED,
             progress=100.0,
             message=f"Embedding complete! {collection_info['total_documents']} documents embedded and stored in ChromaDB.",
             details={
@@ -565,6 +597,11 @@ class UnifiedWorkflow:
                 "total_chunks": total_chunks
             }
         )
+    
+    # Alias for backward compatibility
+    async def _ingestion_phase(self):
+        """Deprecated: Use _embedding_phase instead."""
+        return await self._embedding_phase()
 
 
 async def main():

@@ -168,9 +168,32 @@ function extractSources(content: string): Map<number, string> {
   return sourcesMap;
 }
 
+// Helper function to extract which source numbers are actually cited in the answer text
+function extractCitedSourceNumbers(content: string): Set<number> {
+  const citedNumbers = new Set<number>();
+  
+  // Remove the sources section to only look at the answer text
+  const contentWithoutSources = content.replace(/## Sources\n\n[\s\S]*?(?:\n\n---|$)/, '');
+  
+  // Match citations like [1], [2], [1, 2], [1, 2, 3]
+  const citationRegex = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
+  let match: RegExpExecArray | null;
+  
+  while ((match = citationRegex.exec(contentWithoutSources)) !== null) {
+    const nums = match[1].split(',').map(n => parseInt(n.trim(), 10));
+    nums.forEach(num => citedNumbers.add(num));
+  }
+  
+  return citedNumbers;
+}
+
 // Helper function to extract full source data (with title)
+// Only returns sources that are actually cited in the answer text
 function extractSourcesData(content: string, responseSources?: Array<{ title: string; url: string; favicon_url?: string }>): SourceData[] {
   const sources: SourceData[] = [];
+  
+  // First, get which source numbers are actually cited in the answer
+  const citedNumbers = extractCitedSourceNumbers(content);
   
   // Find the Sources section
   const sourcesMatch = content.match(/## Sources\n\n([\s\S]*?)(?:\n\n---|$)/);
@@ -188,11 +211,14 @@ function extractSourcesData(content: string, responseSources?: Array<{ title: st
       const title = match[2].trim();
       const url = match[3];
       
-      // Try to find matching source from response to get favicon_url
-      const matchingSource = responseSources?.find(s => s.url === url);
-      const favicon_url = matchingSource?.favicon_url;
-      
-      sources.push({ number: sourceNum, title, url, favicon_url });
+      // Only include sources that are actually cited in the answer
+      if (citedNumbers.has(sourceNum)) {
+        // Try to find matching source from response to get favicon_url
+        const matchingSource = responseSources?.find(s => s.url === url);
+        const favicon_url = matchingSource?.favicon_url;
+        
+        sources.push({ number: sourceNum, title, url, favicon_url });
+      }
     }
   });
   
@@ -378,15 +404,33 @@ function SourceItem({ source }: { source: SourceData }) {
 }
 
 // Component to render Sources section
-function SourcesList({ sources, sourcesType }: { sources: SourceData[]; sourcesType?: "external" | "internal" | null }) {
-  if (sources.length === 0) return null;
-
+function SourcesList({ sources, sourcesType, showEmptyState = true }: { 
+  sources: SourceData[]; 
+  sourcesType?: "external" | "internal" | null;
+  showEmptyState?: boolean;
+}) {
   const label = sourcesType === "external" ? "External Sources" : "Internal Sources";
+
+  // If no sources and we should show empty state
+  if (sources.length === 0) {
+    if (!showEmptyState) return null;
+    
+    return (
+      <div className="mt-4 pt-3 border-t border-border/50">
+        <div className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
+          {label}
+        </div>
+        <div className="text-xs text-muted-foreground italic">
+          No sources cited in this response
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-4 pt-3 border-t border-border/50">
       <div className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
-        {label}
+        {label} ({sources.length})
       </div>
       <div className="space-y-1">
         {sources.map((source) => (
@@ -400,6 +444,7 @@ function SourcesList({ sources, sourcesType }: { sources: SourceData[]; sourcesT
 export default function ChatPage() {
   const searchParams = useSearchParams();
   const hasProcessedDatasetId = useRef(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   
   // Chat state
   const [chatSessions, setChatSessions] = useState<ChatSession[]>(initialChatSessions);
@@ -407,6 +452,29 @@ export default function ChatPage() {
   const [messageInput, setMessageInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingSession, setIsLoadingSession] = useState(false);
+  
+  // Auto-scroll to bottom when messages change - targets only the chat container
+  const scrollToBottom = useCallback(() => {
+    if (scrollAreaRef.current) {
+      // Find the viewport element inside ScrollArea (it has data-radix-scroll-area-viewport attribute)
+      const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
+      if (viewport) {
+        viewport.scrollTo({
+          top: viewport.scrollHeight,
+          behavior: 'smooth'
+        });
+      }
+    }
+  }, []);
+  
+  // Scroll to bottom when messages change or loading state changes
+  useEffect(() => {
+    // Small delay to ensure DOM is updated before scrolling
+    const timeoutId = setTimeout(() => {
+      scrollToBottom();
+    }, 100);
+    return () => clearTimeout(timeoutId);
+  }, [currentSession?.messages, isLoading, scrollToBottom]);
 
   // Dataset state
   const [datasets, setDatasets] = useState<Dataset[]>([]);
@@ -1335,7 +1403,7 @@ export default function ChatPage() {
 
               {/* Messages Area */}
               <CardContent className="flex-1 min-h-0 flex flex-col overflow-hidden p-0">
-                <ScrollArea className="h-full">
+                <ScrollArea className="h-full" ref={scrollAreaRef}>
                   <div className="px-2 space-y-3">
                 {isLoadingSession ? (
                   <div className="flex items-center justify-center h-full py-12">

@@ -39,7 +39,7 @@ import { Globe, Brain, Pencil, Trash2, Plus, Play, Check, Clock, Loader2, Chevro
 import { cn } from '@/lib/utils';
 import type { TreeNode } from '@/lib/types';
 import { TreeNodeComponent } from '@/components/tree-node';
-import { createDataset, subscribeToProgress, getDatasets, getLinkResults, deleteDataset, deletePage, deleteFolder, urlsToTree, addWebsiteToDataset, type ProgressUpdate, type Dataset, type WebsiteConfig } from '@/lib/api';
+import { createDataset, subscribeToProgress, getDatasets, getLinkResults, deleteDataset, deletePage, deleteFolder, urlsToTree, addWebsiteToDataset, normalizePhase, type ProgressUpdate, type Dataset, type WebsiteConfig, type WorkflowPhase } from '@/lib/api';
 import { useSession } from '@/lib/auth-client';
 import {
   AlertDialog,
@@ -252,10 +252,11 @@ export default function ScrapePage() {
       return;
     }
     
-    // Poll every 10 seconds only when there are pending datasets
+    // Poll every 30 seconds as a fallback (SSE now handles reconnection automatically)
+    // This is mainly for catching any datasets that might have completed while offline
     const interval = setInterval(() => {
       loadDatasets(false); // Update, not initial load
-    }, 10000);
+    }, 30000);
     
     return () => clearInterval(interval);
   }, [pendingDatasets.length, loadDatasets]); // Only re-run when pending datasets count changes
@@ -321,9 +322,9 @@ export default function ScrapePage() {
                       if (idx === websiteIdx) {
                         return {
                           ...w,
-                          status: (update.details?.website_status || w.status) as 'pending' | 'processing' | 'completed' | 'failed',
-                          progress: update.details?.progress_pct ?? w.progress ?? 0,
-                          phase: (update.phase === 'scraping' || update.phase === 'ingestion') ? update.phase : w.phase,
+                          status: (update.website_status || update.details?.website_status || w.status) as 'pending' | 'processing' | 'completed' | 'failed',
+                          progress: update.website_progress ?? update.details?.progress_pct ?? w.progress ?? 0,
+                          phase: (update.phase === 'scraping' || update.phase === 'embedding') ? update.phase : w.phase,
                           message: update.message || w.message,
                         };
                       }
@@ -557,9 +558,9 @@ export default function ScrapePage() {
                       if (idx === websiteIdx) {
                         return {
                           ...w,
-                          status: (update.details?.website_status || w.status) as 'pending' | 'processing' | 'completed' | 'failed',
-                          progress: update.details?.progress_pct ?? w.progress ?? 0,
-                          phase: (update.phase === 'scraping' || update.phase === 'ingestion') ? update.phase : w.phase,
+                          status: (update.website_status || update.details?.website_status || w.status) as 'pending' | 'processing' | 'completed' | 'failed',
+                          progress: update.website_progress ?? update.details?.progress_pct ?? w.progress ?? 0,
+                          phase: (update.phase === 'scraping' || update.phase === 'embedding') ? update.phase : w.phase,
                           message: update.message || w.message,
                         };
                       }
@@ -1234,10 +1235,10 @@ export default function ScrapePage() {
                                   <div className="flex items-center gap-2">
                                     {dataset.phase && dataset.status === 'processing' && (
                                       <Badge 
-                                        variant={dataset.phase === 'ingestion' ? 'default' : 'secondary'} 
+                                        variant={dataset.phase === 'embedding' ? 'default' : 'secondary'} 
                                         className="text-xs"
                                       >
-                                        {dataset.phase === 'ingestion' ? (
+                                        {dataset.phase === 'embedding' ? (
                                           <>
                                             <Brain className="h-3 w-3 mr-1" />
                                             Embedding
@@ -1259,21 +1260,16 @@ export default function ScrapePage() {
                                   </div>
                                 </div>
                                 <Progress value={dataset.progress} className="h-2" />
-                                <div className="flex items-center justify-between">
-                                  <div className="flex-1 min-w-0">
-                                    {dataset.message && dataset.status === 'processing' ? (
-                                      <p className="text-xs text-muted-foreground truncate" title={dataset.message}>
-                                        {dataset.message}
-                                      </p>
-                                    ) : (
-                                      <p className="text-xs text-muted-foreground">
-                                        {Math.round(dataset.progress)}% complete
-                                      </p>
-                                    )}
-                                  </div>
-                                  <p className="text-xs text-muted-foreground shrink-0 ml-2">
-                                    {dataset.websites.filter(w => w.status === 'completed').length}/{dataset.websites.length} sites
+                                <div className="flex items-center justify-between gap-2 w-full overflow-hidden">
+                                  <p className="text-xs text-muted-foreground truncate flex-1 min-w-0" title={dataset.message}>
+                                    {dataset.message && dataset.status === 'processing' 
+                                      ? dataset.message 
+                                      : `${Math.round(dataset.progress)}% complete`
+                                    }
                                   </p>
+                                  <span className="text-xs text-muted-foreground shrink-0 whitespace-nowrap">
+                                    {dataset.websites.filter(w => w.status === 'completed').length}/{dataset.websites.length} sites
+                                  </span>
                                 </div>
                               </div>
                             </CollapsibleTrigger>
@@ -1285,20 +1281,20 @@ export default function ScrapePage() {
                                     {dataset.websites.map((website, idx) => (
                                     <div key={idx} className="p-2 bg-background rounded border space-y-2">
                                       <div className="flex items-start justify-between gap-2">
-                                        <div className="flex-1 min-w-0">
-                                          <div className="flex items-center gap-1.5 mb-1">
+                                        <div className="flex-1 min-w-0 overflow-hidden">
+                                          <div className="flex items-center gap-1.5 mb-1 overflow-hidden">
                                             <Globe className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                            <p className="text-xs font-medium truncate">{website.url}</p>
+                                            <p className="text-xs font-medium truncate max-w-full" title={website.url}>{website.url}</p>
                                           </div>
                                           <p className="text-xs text-muted-foreground">Depth: {website.depth}</p>
                                         </div>
                                         <div className="flex items-center gap-1.5 shrink-0">
                                           {website.phase && website.status === 'processing' && (
                                             <Badge 
-                                              variant={website.phase === 'ingestion' ? 'default' : 'secondary'} 
+                                              variant={website.phase === 'embedding' ? 'default' : 'secondary'} 
                                               className="text-xs"
                                             >
-                                              {website.phase === 'ingestion' ? (
+                                              {website.phase === 'embedding' ? (
                                                 <>
                                                   <Brain className="h-3 w-3 mr-1" />
                                                   Embedding
@@ -1330,12 +1326,12 @@ export default function ScrapePage() {
                                       {website.status !== 'pending' && (
                                         <>
                                           <Progress value={website.progress || 0} className="h-1.5" />
-                                          <div className="flex items-center justify-between text-xs">
-                                            <span className="text-muted-foreground flex-1 min-w-0 truncate" title={website.message}>
+                                          <div className="flex items-center justify-between gap-2 text-xs w-full overflow-hidden">
+                                            <span className="text-muted-foreground truncate flex-1 min-w-0" title={website.message}>
                                               {website.message || `${Math.round(website.progress || 0)}%`}
                                             </span>
                                             {website.pagesScraped !== undefined && website.totalPages !== undefined && (
-                                              <span className="text-muted-foreground shrink-0 ml-2">
+                                              <span className="text-muted-foreground shrink-0 whitespace-nowrap">
                                                 {website.pagesScraped}/{website.totalPages || '?'} pages
                                               </span>
                                             )}

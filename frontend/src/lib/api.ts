@@ -12,16 +12,16 @@ export interface WebsiteConfig {
 export interface Dataset {
   id: string;
   name: string;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  status: WorkflowStatus;
   progress: number;
-  phase?: 'scraping' | 'ingestion' | 'complete' | 'error';
+  phase?: WorkflowPhase;
   message?: string;
   websites: Array<{
     url: string;
     depth: number;
-    status?: 'pending' | 'processing' | 'completed' | 'failed';
+    status?: WorkflowStatus;
     progress?: number;
-    phase?: 'scraping' | 'ingestion';
+    phase?: 'scraping' | 'embedding';  // Website-level phases
     message?: string;
     pagesScraped?: number;
     totalPages?: number;
@@ -94,13 +94,51 @@ async function getHeaders(): Promise<HeadersInit> {
   return headers;
 }
 
+/**
+ * Workflow phases - standardized names matching backend WorkflowPhase enum
+ */
+export type WorkflowPhase = 'initializing' | 'scraping' | 'embedding' | 'complete' | 'error';
+
+/**
+ * Workflow status - standardized names matching backend WorkflowStatus enum  
+ */
+export type WorkflowStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
+/**
+ * Progress update from backend SSE stream.
+ * Matches the ProgressUpdate model from backend/api/models.py
+ */
 export interface ProgressUpdate {
   dataset_id: string;
-  phase: 'scraping' | 'ingestion' | 'complete' | 'error';
-  status: string;
+  phase: WorkflowPhase;
+  status: WorkflowStatus;
   progress: number;
   message: string;
+  
+  // Website-specific fields (optional)
+  website_index?: number;
+  website_url?: string;
+  website_progress?: number;
+  website_status?: WorkflowStatus;
+  
+  // Additional details
   details?: Record<string, any>;
+}
+
+/**
+ * Legacy type alias for backward compatibility
+ * Maps old phase names to new ones
+ */
+export function normalizePhase(phase: string): WorkflowPhase {
+  const mapping: Record<string, WorkflowPhase> = {
+    'ingestion': 'embedding',  // Legacy name
+    'scraping': 'scraping',
+    'embedding': 'embedding',
+    'complete': 'complete',
+    'error': 'error',
+    'initializing': 'initializing',
+  };
+  return mapping[phase.toLowerCase()] || 'scraping';
 }
 
 // Helper function to get formatted timestamp
@@ -559,15 +597,44 @@ export function urlsToTree(urls: string[]): Array<{ id: string; name: string; ch
 }
 
 /**
- * Subscribe to progress updates via Server-Sent Events
+ * Options for subscribeToProgress
+ */
+export interface SubscribeToProgressOptions {
+  /** Maximum reconnection attempts before giving up (default: 3) */
+  maxRetries?: number;
+  /** Delay between reconnection attempts in ms (default: 2000) */
+  retryDelay?: number;
+  /** Whether to enable automatic reconnection (default: true) */
+  autoReconnect?: boolean;
+}
+
+/**
+ * Subscribe to progress updates via Server-Sent Events with automatic reconnection.
+ * 
+ * Features:
+ * - Automatic reconnection with exponential backoff
+ * - Normalizes phase names (ingestion -> embedding)
+ * - Handles heartbeats and completion signals
+ * - Proper cleanup on close
+ * 
+ * @param datasetId - Dataset ID to subscribe to
+ * @param onUpdate - Callback for progress updates
+ * @param onError - Optional callback for errors
+ * @param onComplete - Optional callback when stream completes
+ * @param userId - Optional user ID (will be fetched if not provided)
+ * @param options - Reconnection options
+ * @returns Cleanup function to close the connection
  */
 export async function subscribeToProgress(
   datasetId: string,
   onUpdate: (update: ProgressUpdate) => void,
   onError?: (error: Error) => void,
   onComplete?: () => void,
-  userId?: string | null
+  userId?: string | null,
+  options?: SubscribeToProgressOptions
 ): Promise<() => void> {
+  const { maxRetries = 3, retryDelay = 2000, autoReconnect = true } = options || {};
+  
   // Get user ID if not provided (required for authentication)
   let authenticatedUserId = userId;
   if (!authenticatedUserId) {
@@ -577,149 +644,173 @@ export async function subscribeToProgress(
     }
   }
   
-  // Note: EventSource doesn't support custom headers, so we pass userId as query param
+  let retries = 0;
+  let eventSource: EventSource | null = null;
+  let closed = false;
+  let reconnectTimeout: NodeJS.Timeout | null = null;
+  
   const url = `${API_BASE_URL}/api/datasets/${datasetId}/progress?user_id=${encodeURIComponent(authenticatedUserId)}`;
   
-  logWithTime('log', `[SSE] Opening EventSource connection for dataset: ${datasetId}`, { url });
-  
-  const eventSource = new EventSource(url);
-
-  eventSource.onopen = () => {
-    logWithTime('log', `[SSE] Connection opened for dataset: ${datasetId}`, {
-      readyState: eventSource.readyState
+  /**
+   * Connect or reconnect to the SSE stream
+   */
+  function connect() {
+    if (closed) return;
+    
+    logWithTime('log', `[SSE] Opening EventSource connection for dataset: ${datasetId}`, { 
+      url,
+      attempt: retries + 1,
+      maxRetries: maxRetries + 1
     });
-  };
+    
+    eventSource = new EventSource(url);
 
-  eventSource.onmessage = (event) => {
-    try {
-      logWithTime('log', `[SSE] Raw message received for dataset: ${datasetId}`, {
-        rawData: event.data,
-        dataLength: event.data?.length
+    eventSource.onopen = () => {
+      logWithTime('log', `[SSE] Connection opened for dataset: ${datasetId}`, {
+        readyState: eventSource?.readyState
       });
+      // Reset retries on successful connection
+      retries = 0;
+    };
 
-      // Skip empty messages
-      if (!event.data) {
-        logWithTime('log', `[SSE] Skipping empty message for dataset: ${datasetId}`);
-        return;
-      }
-
-      const dataStr = event.data.trim();
-      
-      // Skip empty strings or SSE comments (lines starting with :)
-      if (dataStr === '' || dataStr.startsWith(':')) {
-        if (dataStr.startsWith(':')) {
-          logWithTime('log', `[SSE] Skipping heartbeat/comment for dataset: ${datasetId}`, { data: dataStr });
-        }
-        return;
-      }
-
-      // Handle completion signal (null JSON)
-      if (dataStr === 'null') {
-        logWithTime('log', `[SSE] Received completion signal (null) for dataset: ${datasetId}`);
-        eventSource.close();
-        onComplete?.();
-        return;
-      }
-
-      // Try to parse JSON
-      let data;
+    eventSource.onmessage = (event) => {
       try {
-        data = JSON.parse(dataStr);
-        logWithTime('log', `[SSE] Parsed JSON for dataset: ${datasetId}`, { data });
-      } catch (parseError) {
-        logWithTime('warn', `[SSE] JSON parse error for dataset: ${datasetId}`, {
-          error: parseError,
-          rawData: dataStr,
-          dataLength: dataStr.length
-        });
-        
-        // If parsing fails, check if it's a malformed SSE message
-        // Sometimes SSE sends "data: " prefix in the data itself
-        if (dataStr.startsWith('data: ')) {
-          const actualData = dataStr.substring(6).trim();
-          logWithTime('log', `[SSE] Attempting to parse with 'data: ' prefix removed for dataset: ${datasetId}`, {
-            actualData
-          });
-          if (actualData === 'null') {
-            eventSource.close();
-            onComplete?.();
-            return;
-          }
-          data = JSON.parse(actualData);
-        } else {
-          // Not a parseable message, skip it
-          logWithTime('warn', `[SSE] Skipping unparseable SSE message for dataset: ${datasetId}`, { dataStr });
+        // Skip empty messages
+        if (!event.data) {
           return;
         }
-      }
 
-      // Handle parsed data
-      if (data === null) {
-        // Completion signal
-        logWithTime('log', `[SSE] Received completion signal (parsed null) for dataset: ${datasetId}`);
-        eventSource.close();
-        onComplete?.();
-      } else if (typeof data === 'object' && 'dataset_id' in data) {
-        // Valid progress update
-        logWithTime('log', `[SSE] Valid progress update received for dataset: ${datasetId}`, {
-          phase: data.phase,
-          status: data.status,
-          progress: data.progress,
-          message: data.message
+        const dataStr = event.data.trim();
+        
+        // Skip empty strings or SSE comments (lines starting with :)
+        if (dataStr === '' || dataStr.startsWith(':')) {
+          return;
+        }
+
+        // Handle completion signal (null JSON)
+        if (dataStr === 'null') {
+          logWithTime('log', `[SSE] Received completion signal for dataset: ${datasetId}`);
+          closed = true;
+          eventSource?.close();
+          onComplete?.();
+          return;
+        }
+
+        // Try to parse JSON
+        let data;
+        try {
+          data = JSON.parse(dataStr);
+        } catch (parseError) {
+          // Handle malformed SSE message with "data: " prefix
+          if (dataStr.startsWith('data: ')) {
+            const actualData = dataStr.substring(6).trim();
+            if (actualData === 'null') {
+              closed = true;
+              eventSource?.close();
+              onComplete?.();
+              return;
+            }
+            data = JSON.parse(actualData);
+          } else {
+            logWithTime('warn', `[SSE] Skipping unparseable SSE message for dataset: ${datasetId}`);
+            return;
+          }
+        }
+
+        // Handle parsed data
+        if (data === null) {
+          // Completion signal
+          logWithTime('log', `[SSE] Received completion signal (parsed null) for dataset: ${datasetId}`);
+          closed = true;
+          eventSource?.close();
+          onComplete?.();
+        } else if (typeof data === 'object' && 'dataset_id' in data) {
+          // Valid progress update - normalize phase name
+          const normalizedUpdate: ProgressUpdate = {
+            ...data,
+            phase: normalizePhase(data.phase),
+            // Map legacy details fields to new structure
+            website_index: data.website_index ?? data.details?.website_index,
+            website_url: data.website_url ?? data.details?.website_url,
+            website_progress: data.website_progress ?? data.details?.progress_pct,
+            website_status: data.website_status ?? data.details?.website_status,
+          };
+          
+          logWithTime('log', `[SSE] Progress update for dataset: ${datasetId}`, {
+            phase: normalizedUpdate.phase,
+            status: normalizedUpdate.status,
+            progress: normalizedUpdate.progress,
+            website_index: normalizedUpdate.website_index
+          });
+          
+          onUpdate(normalizedUpdate);
+        } else {
+          logWithTime('warn', `[SSE] Received unexpected data format for dataset: ${datasetId}`, { data });
+        }
+      } catch (error) {
+        logWithTime('error', `[SSE] Error in SSE handler for dataset: ${datasetId}`, {
+          error,
+          errorMessage: error instanceof Error ? error.message : String(error)
         });
-        onUpdate(data as ProgressUpdate);
-      } else {
-        // Unexpected data format
-        logWithTime('warn', `[SSE] Received unexpected data format for dataset: ${datasetId}`, { data });
       }
-    } catch (error) {
-      // Only log unexpected errors
-      logWithTime('error', `[SSE] Unexpected error in SSE handler for dataset: ${datasetId}`, {
-        error,
-        errorMessage: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined
+    };
+
+    // Handle error events from SSE
+    eventSource.addEventListener('error', (event: any) => {
+      if (event.data) {
+        try {
+          const errorData = JSON.parse(event.data);
+          logWithTime('error', `[SSE] Parsed error event for dataset: ${datasetId}`, { errorData });
+          onError?.(new Error(errorData.error || 'Progress stream error'));
+        } catch {
+          // Unparseable error event
+        }
+      }
+    });
+
+    eventSource.onerror = () => {
+      if (closed) return;
+      
+      logWithTime('error', `[SSE] Connection error for dataset: ${datasetId}`, {
+        readyState: eventSource?.readyState,
+        retries,
+        maxRetries
       });
-      // Don't call onError for parsing issues, just log them
-    }
-  };
-
-  // Handle error events from SSE
-  eventSource.addEventListener('error', (event: any) => {
-    logWithTime('error', `[SSE] Error event received for dataset: ${datasetId}`, {
-      event,
-      eventData: event.data,
-      readyState: eventSource.readyState
-    });
-    
-    if (event.data) {
-      try {
-        const errorData = JSON.parse(event.data);
-        logWithTime('error', `[SSE] Parsed error event for dataset: ${datasetId}`, { errorData });
-        onError?.(new Error(errorData.error || 'Progress stream error'));
-      } catch {
-        logWithTime('error', `[SSE] Error event (unparseable) for dataset: ${datasetId}`, { eventData: event.data });
+      
+      // Close current connection
+      eventSource?.close();
+      eventSource = null;
+      
+      // Attempt reconnection if enabled and within retry limit
+      if (autoReconnect && retries < maxRetries) {
+        retries++;
+        const delay = retryDelay * retries; // Exponential backoff
+        
+        logWithTime('log', `[SSE] Reconnecting in ${delay}ms (attempt ${retries}/${maxRetries})...`);
+        
+        reconnectTimeout = setTimeout(() => {
+          if (!closed) {
+            connect();
+          }
+        }, delay);
+      } else if (!closed) {
+        logWithTime('error', `[SSE] Max reconnection attempts reached for dataset: ${datasetId}`);
+        onError?.(new Error('Max reconnection attempts reached'));
       }
-    }
-  });
+    };
+  }
 
-  eventSource.onerror = (error) => {
-    logWithTime('error', `[SSE] onerror handler called for dataset: ${datasetId}`, {
-      error,
-      readyState: eventSource.readyState
-    });
-    
-    // Only close on actual connection errors, not parsing errors
-    if (eventSource.readyState === EventSource.CLOSED) {
-      logWithTime('error', `[SSE] EventSource connection closed for dataset: ${datasetId}`);
-      onError?.(new Error('Connection to progress stream closed'));
-    }
-    // Don't close on other errors - let the onmessage handler deal with them
-  };
+  // Start initial connection
+  connect();
 
   // Return cleanup function
   return () => {
     logWithTime('log', `[SSE] Closing EventSource connection for dataset: ${datasetId}`);
-    eventSource.close();
+    closed = true;
+    if (reconnectTimeout) {
+      clearTimeout(reconnectTimeout);
+    }
+    eventSource?.close();
   };
 }
 
